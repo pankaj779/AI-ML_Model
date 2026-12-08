@@ -1,0 +1,4 @@
+edge-tts>=6.1.19
+Pillow>=10.0.0
+PyYAML>=6.0.1
+requests>=2.31.0

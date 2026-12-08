@@ -1,0 +1,30 @@
+part_id: part-01
+title: Why is the sky blue?
+full_narration: >
+  Hey! Have you ever looked up and wondered… why is the sky blue?
+  Sunlight looks white, but it’s actually made of many colors — red, orange, yellow, green, blue, and violet.
+  When sunlight enters Earth’s atmosphere, it hits tiny air molecules.
+  Blue light is shorter and scatters more than the other colors.
+  So blue spreads all across the sky… and that’s what our eyes see.
+  At sunset, the sky turns orange and red because the blue light scatters away, and only the longer red light reaches us.
+  So next time someone asks why the sky is blue… now you know!
+
+scenes:
+  - id: "01"
+    narration: Hey! Have you ever looked up and wondered… why is the sky blue?
+    image_prompt: anime boy looking up at bright blue sky, curious expression, outdoor grassy field, sunny day
+  - id: "02"
+    narration: Sunlight looks white, but it’s actually made of many colors — red, orange, yellow, green, blue, and violet.
+    image_prompt: same boy with glass prism on desk, white light splitting into a clear rainbow, bright educational room
+  - id: "03"
+    narration: When sunlight enters Earth’s atmosphere, it hits tiny air molecules.
+    image_prompt: anime sunlight rays entering Earth atmosphere hitting tiny air molecules, soft colorful sci-fi education look, same boy observing
+  - id: "04"
+    narration: Blue light is shorter and scatters more than the other colors. So blue spreads all across the sky… and that’s what our eyes see.
+    image_prompt: anime blue light scattering across bright blue sky with glowing particles, educational scene, same boy amazed
+  - id: "05"
+    narration: At sunset, the sky turns orange and red because the blue light scatters away, and only the longer red light reaches us.
+    image_prompt: anime beautiful orange red sunset sky, same boy watching peacefully from a field
+  - id: "06"
+    narration: So next time someone asks why the sky is blue… now you know!
+    image_prompt: anime boy smiling and pointing at bright blue sky, happy ending scene, outdoor field

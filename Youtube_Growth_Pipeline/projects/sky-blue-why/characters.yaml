@@ -1,0 +1,13 @@
+# Lock these details into EVERY image prompt for this project.
+main_character:
+  name: Sky Boy
+  age_look: young teenage boy
+  hair: short messy black hair
+  eyes: dark eyes
+  outfit: blue denim jacket over white t-shirt
+  vibe: curious, friendly, learning
+  negative: different hair color, hoodie only, multiple characters collage, text, watermark logo clutter
+
+style_lock: >
+  anime style, clean education look, consistent character design,
+  same boy black hair denim jacket white t-shirt, no text, no collage

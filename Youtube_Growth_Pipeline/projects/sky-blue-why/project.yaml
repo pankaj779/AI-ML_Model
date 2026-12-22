@@ -1,0 +1,16 @@
+slug: sky-blue-why
+title: Why is the sky blue?
+status: active
+format: anime_explainer
+target_duration_sec: 60
+language: en
+voice: en-US-GuyNeural
+created: 2026-10-28
+notes: >
+  First channel test topic. Keep the same boy character across all parts.
+  Educational storytelling tone, simple words, no jargon.
+parts:
+  - id: part-01
+    title: Why is the sky blue? (intro explainer)
+    status: in_progress
+    script_file: episodes/part-01_script.yaml

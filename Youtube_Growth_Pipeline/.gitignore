@@ -1,0 +1,9 @@
+pipeline/.venv/
+pipeline/**/__pycache__/
+videos/**/*.mp4
+videos/**/*.mp3
+videos/**/*.png
+videos/**/*.jpg
+videos/**/*.txt
+!videos/.gitkeep
+!projects/**/episodes/.gitkeep

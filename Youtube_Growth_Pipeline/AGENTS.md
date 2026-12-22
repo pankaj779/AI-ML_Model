@@ -1,0 +1,23 @@
+# Agent instructions for Youtube Growth Pipeline
+
+## Always do this first
+1. Read `projects/_MASTER.md`
+2. Read the active project under `projects/<slug>/` (`project.yaml`, `characters.yaml`, `story.md`)
+3. Keep character + story continuity across parts
+
+## Folder rules
+- Code only in `pipeline/`
+- Outputs only in `videos/`
+- Long-term memory only in `projects/`
+- Windows sync path: `C:\Users\user\Documents\Youtube_Growth_Pipeline`
+
+## After each meaningful change
+Update `_MASTER.md` and the active project files with short bullets:
+- what changed
+- what is next
+- any new characters / plot facts
+
+## Do not
+- Suggest CapCut cloud animations as the main path
+- Invent a new main character without writing them into `characters.yaml`
+- Mix outfits/hair for the locked main character

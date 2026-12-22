@@ -2,71 +2,95 @@
 
 Automated **anime explainer** videos for YouTube:
 
-`topic/script → Edge TTS (free) → anime images (free) → zoom motion (FFmpeg) → MP4`
+`script → Edge TTS → anime images → talking host + captions → MP4`
 
-No CapCut. No paid GPU required for this style.
+Supports **English and Hindi**. No paid GPU required.
 
 ## Put this on your PC
-
-Target path:
 
 ```text
 C:\Users\user\Documents\Youtube_Growth_Pipeline
 ```
 
-Copy/sync this entire folder there. Keep these 3 areas forever:
-
 | Folder | Purpose |
 |--------|---------|
 | `pipeline/` | Code + setup |
 | `videos/` | Generated videos |
-| `projects/` | Memory: characters, story, plans (so we never forget continuity) |
+| `projects/` | Memory: characters, story, plans |
 
 ## One-time setup (Windows)
 
-1. Install **Python 3.10+** and **FFmpeg** (must be on PATH).
-2. Open PowerShell in `Youtube_Growth_Pipeline\pipeline`:
+1. Install **Python 3.10+** and **FFmpeg** (on PATH).
+2. In PowerShell:
 
 ```powershell
+cd C:\Users\user\Documents\Youtube_Growth_Pipeline\pipeline
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-## Generate a video
+First talking-video run auto-downloads free **Rhubarb Lip Sync** and caption fonts.
+
+## Generate videos
+
+English:
 
 ```powershell
-cd C:\Users\user\Documents\Youtube_Growth_Pipeline\pipeline
-.\.venv\Scripts\Activate.ps1
-python run_pipeline.py --project sky-blue-why
+python run_pipeline.py --project sky-blue-why --lang en
 ```
 
-Output lands in:
+Hindi:
+
+```powershell
+python run_pipeline.py --project sky-blue-why --lang hi
+```
+
+Both:
+
+```powershell
+python run_pipeline.py --project sky-blue-why --lang both
+```
+
+Outputs:
 
 ```text
-videos\sky-blue-why\part-01\sky-blue-why_part-01.mp4
+videos\sky-blue-why\part-01\en\sky-blue-why_part-01_en.mp4
+videos\sky-blue-why\part-01\hi\sky-blue-why_part-01_hi.mp4
 ```
 
-### Use your own images (skip free image API)
+### Use your own images
 
 ```powershell
-python run_pipeline.py --project sky-blue-why --images-dir "D:\my_images"
+python run_pipeline.py --project sky-blue-why --lang both --images-dir "D:\my_images"
 ```
 
-Name files `scene_01.png` … or just keep them in order.
+### Old zoom-only mode
+
+```powershell
+python run_pipeline.py --project sky-blue-why --lang en --simple
+```
+
+## What “talking” means on this laptop
+
+- Host appears on screen and mouth moves with the voice
+- Light bob / blink motion
+- Captions
+- Short interactive question banners
+
+This is free 2D talking animation. It is not full AI character walking/acting.
 
 ## Free tools used
 
-- **Voice:** Microsoft Edge TTS (`edge-tts`) — free, no key
-- **Images:** Pollinations Classic API — free, no key, ~45s between images
-- **Edit/motion:** FFmpeg zoompan — free, offline
+- **Voice:** Microsoft Edge TTS (`edge-tts`)
+- **Images:** Pollinations Classic API
+- **Lip sync:** Rhubarb Lip Sync
+- **Edit:** FFmpeg + Pillow
 
-## Project memory (important)
+## Project memory
 
 Before any new part, read:
 
 1. `projects/_MASTER.md`
 2. `projects/<slug>/characters.yaml`
 3. `projects/<slug>/story.md`
-
-When characters/story change, update those files immediately so multi-part topics stay consistent.

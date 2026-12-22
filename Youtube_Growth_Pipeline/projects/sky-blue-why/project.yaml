@@ -1,16 +1,27 @@
 slug: sky-blue-why
 title: Why is the sky blue?
 status: active
-format: anime_explainer
+format: anime_explainer_talking
 target_duration_sec: 60
-language: en
-voice: en-US-GuyNeural
+languages:
+  - en
+  - hi
+voices:
+  en: en-US-GuyNeural
+  hi: hi-IN-MadhurNeural
+scripts:
+  en: episodes/part-01_script.yaml
+  hi: episodes/part-01_script.hi.yaml
 created: 2026-10-28
 notes: >
   First channel test topic. Keep the same boy character across all parts.
   Educational storytelling tone, simple words, no jargon.
+  Videos can be rendered in English and Hindi.
 parts:
   - id: part-01
     title: Why is the sky blue? (intro explainer)
     status: in_progress
     script_file: episodes/part-01_script.yaml
+    script_files:
+      en: episodes/part-01_script.yaml
+      hi: episodes/part-01_script.hi.yaml

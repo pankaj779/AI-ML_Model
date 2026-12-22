@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline smoke test: fake images + real TTS + FFmpeg assemble."""
+"""Offline smoke test: fake images + talking host + EN/HI TTS."""
 
 from __future__ import annotations
 
@@ -30,6 +30,8 @@ def main() -> int:
         "sky-blue-why",
         "--images-dir",
         str(TMP),
+        "--lang",
+        "both",
     ]
     print("Running:", " ".join(cmd))
     subprocess.run(cmd, check=True)

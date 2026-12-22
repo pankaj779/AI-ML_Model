@@ -11,6 +11,8 @@ Friendly anime explainer. One curious boy discovers the answer.
 - Always use **Sky Boy** (black hair + denim jacket + white tee)
 - No random new main character unless we add them to `characters.yaml`
 - Future parts can extend: sunset colors, space view, myths vs science
+- Same story can be rendered in **English** and **Hindi**
+- Talking host stays on screen; captions and short questions keep it interactive
 
 ## Part map
 | Part | Focus | Status |

@@ -65,6 +65,15 @@ def fetch_image(
     raise RuntimeError(f"Failed to fetch image after retries: {last_err}")
 
 
+def generate_host_portrait(out_path: Path, character_lock: str, *, seed: int = 77) -> Path:
+    prompt = (
+        f"{character_lock}, 2D anime illustration, cel shaded, close-up portrait, "
+        "front facing, looking at viewer, friendly expression, closed mouth, "
+        "plain soft background, no photorealism, no text, no collage"
+    )
+    return fetch_image(prompt, out_path, width=512, height=512, seed=seed)
+
+
 def generate_scene_images(
     scenes: list[dict],
     out_dir: Path,

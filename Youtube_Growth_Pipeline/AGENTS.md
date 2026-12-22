@@ -17,7 +17,12 @@ Update `_MASTER.md` and the active project files with short bullets:
 - what is next
 - any new characters / plot facts
 
+## Languages
+- Support `en` and `hi` for now
+- Hindi scripts live next to English scripts (`*_script.hi.yaml`)
+
 ## Do not
 - Suggest CapCut cloud animations as the main path
 - Invent a new main character without writing them into `characters.yaml`
 - Mix outfits/hair for the locked main character
+- Promise full AI character acting on the current no-GPU laptop

@@ -1,9 +1,13 @@
 pipeline/.venv/
 pipeline/**/__pycache__/
+pipeline/vendor/
+pipeline/assets/fonts/*.ttf
 videos/**/*.mp4
 videos/**/*.mp3
+videos/**/*.wav
 videos/**/*.png
 videos/**/*.jpg
+videos/**/*.json
 videos/**/*.txt
 !videos/.gitkeep
 !projects/**/episodes/.gitkeep

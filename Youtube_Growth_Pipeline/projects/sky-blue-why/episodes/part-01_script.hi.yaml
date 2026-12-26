@@ -10,23 +10,43 @@ full_narration: >
 
 scenes:
   - id: "01"
+    speaker: sky_boy
+    emotion: curious
     narration: अरे! क्या आपने कभी ऊपर देखकर सोचा है… आसमान नीला क्यों है?
     interactive: सोचो… आसमान नीला क्यों होता है?
     image_prompt: anime boy looking up at bright blue sky, curious expression, outdoor grassy field, sunny day
   - id: "02"
+    speaker: sky_boy
+    emotion: amazed
     narration: सूरज की रोशनी सफेद दिखती है, लेकिन उसमें कई रंग होते हैं — लाल, नारंगी, पीला, हरा, नीला और बैंगनी।
     image_prompt: same boy with glass prism on desk, white light splitting into a clear rainbow, bright educational room
   - id: "03"
+    speaker: sky_boy
+    emotion: serious
     narration: जब सूरज की रोशनी पृथ्वी के वायुमंडल में आती है, तो वह हवा के छोटे कणों से टकराती है।
     image_prompt: anime sunlight rays entering Earth atmosphere hitting tiny air molecules, soft colorful sci-fi education look, same boy observing
   - id: "04"
-    narration: नीली रोशनी छोटी होती है और दूसरे रंगों से ज्यादा फैलती है। इसलिए नीला रंग पूरे आसमान में फैल जाता है… और हमारी आँखें यही देखती हैं।
     interactive: क्या आप बता सकते हो नीला रंग ज्यादा क्यों फैलता है?
     image_prompt: anime blue light scattering across bright blue sky with glowing particles, educational scene, same boy amazed
+    lines:
+      - speaker: sky_boy
+        emotion: amazed
+        text: नीली रोशनी छोटी होती है और दूसरे रंगों से ज्यादा फैलती है।
+      - speaker: sky_guide
+        emotion: calm
+        text: हाँ। इसलिए नीला रंग पूरे आसमान में फैल जाता है, और हमारी आँखें यही देखती हैं।
   - id: "05"
+    speaker: sky_boy
+    emotion: calm
     narration: सूर्यास्त पर आसमान नारंगी और लाल हो जाता है, क्योंकि नीली रोशनी फैल जाती है और हम तक लंबी लाल रोशनी पहुँचती है।
     image_prompt: anime beautiful orange red sunset sky, same boy watching peacefully from a field
   - id: "06"
-    narration: तो अगली बार जब कोई पूछे आसमान नीला क्यों है… अब आप जानते हो!
     interactive: कमेंट में बताओ — अगला टॉपिक क्या हो?
     image_prompt: anime boy smiling and pointing at bright blue sky, happy ending scene, outdoor field
+    lines:
+      - speaker: sky_boy
+        emotion: happy
+        text: तो अगली बार जब कोई पूछे आसमान नीला क्यों है… अब आप जानते हो!
+      - speaker: sky_guide
+        emotion: happy
+        text: ऊपर देखते रहो, और सवाल पूछते रहो!

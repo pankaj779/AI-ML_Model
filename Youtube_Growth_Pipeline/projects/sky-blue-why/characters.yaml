@@ -1,13 +1,39 @@
-# Lock these details into EVERY image prompt for this project.
-main_character:
-  name: Sky Boy
-  age_look: young teenage boy
-  hair: short messy black hair
-  eyes: dark eyes
-  outfit: blue denim jacket over white t-shirt
-  vibe: curious, friendly, learning
-  negative: different hair color, hoodie only, multiple characters collage, text, watermark logo clutter
+# Cast sheet for this project. Keep voices + looks locked across parts.
+main_character_id: sky_boy
 
 style_lock: >
-  anime style, clean education look, consistent character design,
-  same boy black hair denim jacket white t-shirt, no text, no collage
+  2D anime illustration, clean education look, consistent character design,
+  no text, no collage
+
+characters:
+  sky_boy:
+    name: Sky Boy
+    name_hi: स्काई
+    display_name:
+      en: Sky Boy
+      hi: स्काई
+    age_look: young teenage boy
+    hair: short messy black hair
+    eyes: dark eyes
+    outfit: blue denim jacket over white t-shirt
+    vibe: curious, friendly, learning
+    voices:
+      en: en-US-GuyNeural
+      hi: hi-IN-MadhurNeural
+    negative: different hair color, hoodie only, text, watermark logo clutter
+
+  sky_guide:
+    name: Mira
+    name_hi: मीरा
+    display_name:
+      en: Mira
+      hi: मीरा
+    age_look: young teenage girl
+    hair: shoulder length dark hair
+    eyes: dark eyes
+    outfit: light blue hoodie
+    vibe: calm, smart, helpful
+    voices:
+      en: en-IN-NeerjaNeural
+      hi: hi-IN-SwaraNeural
+    negative: different hair color, text, watermark logo clutter

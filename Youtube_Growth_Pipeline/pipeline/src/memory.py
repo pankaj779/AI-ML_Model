@@ -37,17 +37,10 @@ def load_script(slug: str, script_rel: str) -> dict[str, Any]:
     return load_yaml(path)
 
 
-def character_prompt_lock(characters: dict[str, Any]) -> str:
-    main = characters.get("main_character", {})
-    style = characters.get("style_lock", "").strip()
-    bits = [
-        style,
-        f"{main.get('age_look', 'boy')}",
-        f"hair: {main.get('hair', '')}",
-        f"outfit: {main.get('outfit', '')}",
-        "consistent character",
-    ]
-    return ", ".join(b for b in bits if b)
+def character_prompt_lock(characters: dict[str, Any], speaker: str | None = None) -> str:
+    from .cast import normalize_cast, prompt_lock_for
+
+    return prompt_lock_for(normalize_cast(characters), speaker)
 
 
 def master_memory_path() -> Path:

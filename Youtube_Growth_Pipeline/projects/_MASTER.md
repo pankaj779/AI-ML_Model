@@ -16,6 +16,7 @@ Owner is strong at **stories**, weak on manual CapCut editing, and wants **autom
 **Automated pipeline (not CapCut, not full app yet).**
 User gives topic/story → pipeline outputs publishable MP4 in **English and/or Hindi**.
 Talking host = free 2D lip sync (Rhubarb), light motion, captions, question banners.
+Voices: per-character + emotion tone via Edge TTS rate/pitch/volume.
 Full AI character acting is not possible on current hardware.
 
 ## Folder contract (never break)
@@ -40,6 +41,8 @@ Windows home path target:
 3. Prefer free tools: Edge TTS + Pollinations + Rhubarb + FFmpeg.
 4. Never rely on CapCut cloud animations.
 5. Current languages: **English + Hindi**.
+6. Every new character needs locked look + EN/HI voices in `characters.yaml`.
+7. Scenes should set `emotion`, and multi-speaker scenes should use `lines`.
 
 ## Done so far
 - Manual CapCut path tried → too slow
@@ -47,6 +50,8 @@ Windows home path target:
 - User generated first English sky video successfully
 - Talking host + captions + interactive banners added
 - Hindi script and `--lang en|hi|both` added
+- Per-character voices + emotion tone + multi-speaker dialogue added
+- Sky cast now includes Sky Boy and Mira
 
 ## Next plan
 1. User pulls `main` and renders a new topic
@@ -58,6 +63,10 @@ Before starting work:
 1. Read `projects/_MASTER.md`
 2. Read active project folder (`project.yaml`, `characters.yaml`, `story.md`)
 3. After changes: update those files in short bullets
+
+- Rendered `sky-blue-why/part-01/en/sky-blue-why_part-01_en.mp4`
+
+- Rendered `sky-blue-why/part-01/hi/sky-blue-why_part-01_hi.mp4`
 
 - Rendered `sky-blue-why/part-01/en/sky-blue-why_part-01_en.mp4`
 

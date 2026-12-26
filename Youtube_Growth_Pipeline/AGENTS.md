@@ -21,6 +21,11 @@ Update `_MASTER.md` and the active project files with short bullets:
 - Support `en` and `hi` for now
 - Hindi scripts live next to English scripts (`*_script.hi.yaml`)
 
+## Voices and emotion
+- Character voices live in `characters.yaml`
+- Scene `emotion` changes tone
+- Multi-speaker scenes use `lines` with `speaker` + `emotion` + `text`
+
 ## Do not
 - Suggest CapCut cloud animations as the main path
 - Invent a new main character without writing them into `characters.yaml`

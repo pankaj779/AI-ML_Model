@@ -4,7 +4,7 @@ Automated **anime explainer** videos for YouTube:
 
 `script → Edge TTS → anime images → talking host + captions → MP4`
 
-Supports **English and Hindi**. No paid GPU required.
+Supports **English and Hindi**, per-character voices, and emotion-based tone. No paid GPU required.
 
 ## Put this on your PC
 
@@ -75,10 +75,28 @@ python run_pipeline.py --project sky-blue-why --lang en --simple
 
 - Host appears on screen and mouth moves with the voice
 - Light bob / blink motion
-- Captions
+- Captions + speaker name
 - Short interactive question banners
+- Scene `emotion` changes speed/pitch/volume
+- Scene `speaker` or `lines` can switch characters and voices
+
+Example dialogue scene:
+
+```yaml
+- id: "04"
+  lines:
+    - speaker: sky_boy
+      emotion: amazed
+      text: Blue light scatters more.
+    - speaker: sky_guide
+      emotion: calm
+      text: Yes. That is why the sky looks blue.
+```
+
+Supported emotions: `neutral`, `curious`, `excited`, `happy`, `amazed`, `calm`, `serious`, `sad`, `whisper`, `angry`.
 
 This is free 2D talking animation. It is not full AI character walking/acting.
+Free Edge TTS cannot do true dramatic acting styles, so emotion is done with tone controls.
 
 ## Free tools used
 

@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from .assemble import media_duration
+from .emotions import bob_speed_for, normalize_emotion
 from .lipsync import mouth_at
 from .setup_talking import font_for
 
@@ -107,6 +108,18 @@ def prepare_host(host_path: Path, size: tuple[int, int] = (280, 340)) -> Image.I
     return card
 
 
+def _active_line(timeline: list[dict], t: float) -> dict:
+    if not timeline:
+        return {}
+    current = timeline[0]
+    for item in timeline:
+        if float(item.get("start", 0)) <= t < float(item.get("end", 0)):
+            return item
+        if t >= float(item.get("end", 0)):
+            current = item
+    return current
+
+
 def render_talking_frames(
     *,
     scene_image: Path,
@@ -120,6 +133,8 @@ def render_talking_frames(
     fps: int = 12,
     width: int = 1280,
     height: int = 720,
+    host_images: dict[str, Path] | None = None,
+    timeline: list[dict] | None = None,
 ) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     frames_dir = out_dir / "frames"
@@ -128,13 +143,25 @@ def render_talking_frames(
     with Image.open(scene_image) as im:
         base = im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
 
-    host = prepare_host(host_image)
+    prepared_hosts: dict[str, Image.Image] = {}
+    default_host = prepare_host(host_image)
+    if host_images:
+        for speaker, path in host_images.items():
+            prepared_hosts[speaker] = prepare_host(path)
     font = _font(font_for(lang), 34 if lang == "en" else 32)
+    name_font = _font(font_for(lang), 22 if lang == "en" else 20)
     banner_font = _font(font_for(lang), 30 if lang == "en" else 28)
     total = max(int(math.ceil(duration * fps)), 1)
+    timeline = timeline or []
 
     for i in range(total):
         t = i / fps
+        active = _active_line(timeline, t)
+        speaker = str(active.get("speaker") or "")
+        emotion = normalize_emotion(active.get("emotion"))
+        line_caption = str(active.get("caption") or caption)
+        speaker_name = str(active.get("name") or "")
+
         # Slow Ken Burns zoom.
         zoom = 1.0 + 0.10 * (i / max(total - 1, 1))
         zw, zh = int(width * zoom), int(height * zoom)
@@ -143,8 +170,9 @@ def render_talking_frames(
         top = (zh - height) // 2
         frame = zoomed.crop((left, top, left + width, top + height)).convert("RGBA")
 
-        # Host bob + mouth.
-        bob = int(4 * math.sin(t * 3.0))
+        # Host bob + mouth. Emotion changes movement energy.
+        bob = int(5 * math.sin(t * bob_speed_for(emotion)))
+        host = prepared_hosts.get(speaker, default_host)
         host_frame = host.copy()
         shape = mouth_at(cues, t)
         mouth = draw_mouth(shape)
@@ -159,12 +187,25 @@ def render_talking_frames(
             bd.line((95, eye_y, 125, eye_y), fill=(40, 40, 50, 220), width=3)
             bd.line((155, eye_y, 185, eye_y), fill=(40, 40, 50, 220), width=3)
 
-        frame.alpha_composite(host_frame, (28, height - host_frame.height - 78 + bob))
+        host_x = 28
+        host_y = height - host_frame.height - 78 + bob
+        frame.alpha_composite(host_frame, (host_x, host_y))
 
         draw = ImageDraw.Draw(frame)
+        if speaker_name:
+            label = speaker_name
+            tw = draw.textlength(label, font=name_font)
+            pad = 10
+            draw.rounded_rectangle(
+                (host_x, max(host_y - 34, 8), host_x + tw + pad * 2, max(host_y - 6, 36)),
+                radius=10,
+                fill=(15, 40, 80, 210),
+            )
+            draw.text((host_x + pad, max(host_y - 30, 12)), label, font=name_font, fill=(255, 255, 255, 255))
+
         # Caption bar
         draw.rectangle((0, height - 70, width, height), fill=(0, 0, 0, 170))
-        lines = _wrap_text(caption, font, width - 80, draw)
+        lines = _wrap_text(line_caption, font, width - 80, draw)
         y = height - 62
         for line in lines[:2]:
             tw = draw.textlength(line, font=font)
@@ -222,6 +263,8 @@ def make_talking_clip(
     work_dir: Path,
     out_mp4: Path,
     interactive: str | None = None,
+    host_images: dict[str, Path] | None = None,
+    timeline: list[dict] | None = None,
 ) -> Path:
     duration = media_duration(audio)
     frames_dir = render_talking_frames(
@@ -233,13 +276,15 @@ def make_talking_clip(
         caption=caption,
         lang=lang,
         interactive=interactive,
+        host_images=host_images,
+        timeline=timeline,
     )
     return frames_to_clip(frames_dir, audio, out_mp4)
 
 
-def ensure_host_image(path: Path) -> Path:
+def ensure_host_image(path: Path, *, accent: tuple[int, int, int] = (55, 110, 180)) -> Path:
     """Create a simple fallback host if no portrait exists yet."""
-    if path.exists():
+    if path.exists() and path.stat().st_size > 1000:
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
     img = Image.new("RGBA", (280, 340), (0, 0, 0, 0))
@@ -248,7 +293,7 @@ def ensure_host_image(path: Path) -> Path:
     d.ellipse((55, 20, 225, 120), fill=(35, 35, 45, 255))
     d.ellipse((95, 95, 115, 115), fill=(40, 40, 50, 255))
     d.ellipse((165, 95, 185, 115), fill=(40, 40, 50, 255))
-    d.rounded_rectangle((60, 175, 220, 330), radius=30, fill=(55, 110, 180, 255))
+    d.rounded_rectangle((60, 175, 220, 330), radius=30, fill=(*accent, 255))
     d.rectangle((115, 175, 165, 250), fill=(245, 245, 245, 255))
     img.save(path)
     return path

@@ -8,11 +8,13 @@ At sunset, blue scatters away and red/orange remain.
 Friendly anime explainer. One curious boy discovers the answer.
 
 ## Continuity rules
-- Always use **Sky Boy** (black hair + denim jacket + white tee)
-- No random new main character unless we add them to `characters.yaml`
+- Always use **Sky Boy** (black hair + denim jacket + white tee) as main host
+- **Mira / मीरा** is the calm guide character (light blue hoodie)
+- No random new character unless we add them to `characters.yaml`
 - Future parts can extend: sunset colors, space view, myths vs science
 - Same story can be rendered in **English** and **Hindi**
-- Talking host stays on screen; captions and short questions keep it interactive
+- Talking host stays on screen; captions, emotions, and short questions keep it interactive
+- Multi-character scenes must set `speaker` / `lines` so voices stay correct
 
 ## Part map
 | Part | Focus | Status |

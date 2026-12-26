@@ -81,6 +81,57 @@ def make_zoomed_clip(
     return out_mp4
 
 
+def make_silence(out_path: Path, duration_ms: int = 180) -> Path:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    seconds = max(duration_ms, 1) / 1000.0
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "anullsrc=r=24000:cl=mono",
+        "-t",
+        f"{seconds:.3f}",
+        "-q:a",
+        "9",
+        "-acodec",
+        "libmp3lame",
+        str(out_path),
+    ]
+    run(cmd)
+    return out_path
+
+
+def concat_audio(parts: list[Path], out_path: Path) -> Path:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if len(parts) == 1:
+        if parts[0].resolve() != out_path.resolve():
+            out_path.write_bytes(parts[0].read_bytes())
+        return out_path
+
+    list_file = out_path.with_suffix(".concat.txt")
+    lines = [f"file '{p.resolve().as_posix()}'" for p in parts]
+    list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        str(list_file),
+        "-c:a",
+        "libmp3lame",
+        "-q:a",
+        "4",
+        str(out_path),
+    ]
+    run(cmd)
+    return out_path
+
+
 def concat_clips(clips: list[Path], out_mp4: Path) -> Path:
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     list_file = out_mp4.with_suffix(".txt")

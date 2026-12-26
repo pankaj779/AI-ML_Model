@@ -143,3 +143,26 @@ def scene_lines(scene: dict[str, Any], cast_doc: dict[str, Any]) -> list[dict[st
 
 def spoken_text(lines: list[dict[str, str]]) -> str:
     return " ".join(line["text"] for line in lines).strip()
+
+
+def scene_on_screen(
+    scene: dict[str, Any],
+    lines: list[dict[str, str]],
+    cast_doc: dict[str, Any],
+) -> list[str]:
+    """Who should be visible in this scene."""
+    raw = scene.get("on_screen")
+    ordered: list[str] = []
+    if isinstance(raw, list) and raw:
+        for item in raw:
+            cid = str(item).strip()
+            if cid and cid not in ordered:
+                ordered.append(cid)
+    for line in lines:
+        cid = line.get("speaker") or cast_doc.get("main_character_id")
+        if cid and cid not in ordered:
+            ordered.append(str(cid))
+    if not ordered:
+        ordered.append(str(cast_doc.get("main_character_id") or "sky_boy"))
+    # Keep staging readable: max 3 puppets.
+    return ordered[:3]

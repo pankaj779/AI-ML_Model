@@ -25,6 +25,7 @@ Update `_MASTER.md` and the active project files with short bullets:
 - Character voices live in `characters.yaml`
 - Scene `emotion` changes tone
 - Multi-speaker scenes use `lines` with `speaker` + `emotion` + `text`
+- Use `on_screen` when more than one character should stay visible
 
 ## Do not
 - Suggest CapCut cloud animations as the main path

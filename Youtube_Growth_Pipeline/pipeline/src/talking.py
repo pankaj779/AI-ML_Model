@@ -135,7 +135,12 @@ def render_talking_frames(
     height: int = 720,
     host_images: dict[str, Path] | None = None,
     timeline: list[dict] | None = None,
+    on_screen: list[str] | None = None,
+    cast_characters: dict | None = None,
+    speaker_names: dict[str, str] | None = None,
 ) -> Path:
+    from .puppet import render_puppet, stage_positions
+
     out_dir.mkdir(parents=True, exist_ok=True)
     frames_dir = out_dir / "frames"
     frames_dir.mkdir(exist_ok=True)
@@ -143,65 +148,83 @@ def render_talking_frames(
     with Image.open(scene_image) as im:
         base = im.convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
 
-    prepared_hosts: dict[str, Image.Image] = {}
-    default_host = prepare_host(host_image)
-    if host_images:
-        for speaker, path in host_images.items():
-            prepared_hosts[speaker] = prepare_host(path)
     font = _font(font_for(lang), 34 if lang == "en" else 32)
     name_font = _font(font_for(lang), 22 if lang == "en" else 20)
     banner_font = _font(font_for(lang), 30 if lang == "en" else 28)
     total = max(int(math.ceil(duration * fps)), 1)
     timeline = timeline or []
+    cast_characters = cast_characters or {}
+    speaker_names = speaker_names or {}
+    visible = on_screen or []
+    if not visible and timeline:
+        for item in timeline:
+            cid = str(item.get("speaker") or "")
+            if cid and cid not in visible:
+                visible.append(cid)
+    if not visible:
+        visible = ["sky_boy"]
 
     for i in range(total):
         t = i / fps
         active = _active_line(timeline, t)
-        speaker = str(active.get("speaker") or "")
+        speaker = str(active.get("speaker") or visible[0])
         emotion = normalize_emotion(active.get("emotion"))
         line_caption = str(active.get("caption") or caption)
-        speaker_name = str(active.get("name") or "")
+        speaker_name = str(active.get("name") or speaker_names.get(speaker) or "")
 
         # Slow Ken Burns zoom.
-        zoom = 1.0 + 0.10 * (i / max(total - 1, 1))
+        zoom = 1.0 + 0.08 * (i / max(total - 1, 1))
         zw, zh = int(width * zoom), int(height * zoom)
         zoomed = base.resize((zw, zh), Image.Resampling.LANCZOS)
         left = (zw - width) // 2
         top = (zh - height) // 2
         frame = zoomed.crop((left, top, left + width, top + height)).convert("RGBA")
+        # Soft bottom shade so puppets stay readable on busy scenes.
+        shade = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shade)
+        sd.rectangle((0, height - 430, width, height), fill=(8, 12, 24, 70))
+        frame.alpha_composite(shade)
 
-        # Host bob + mouth. Emotion changes movement energy.
-        bob = int(5 * math.sin(t * bob_speed_for(emotion)))
-        host = prepared_hosts.get(speaker, default_host)
-        host_frame = host.copy()
+        positions = stage_positions(len(visible), width, height)
         shape = mouth_at(cues, t)
-        mouth = draw_mouth(shape)
-        mx = (host_frame.width - mouth.width) // 2
-        my = int(host_frame.height * 0.50)
-        host_frame.alpha_composite(mouth, (mx, my))
+        for idx, cid in enumerate(visible):
+            speaking = cid == speaker
+            # Listeners look toward the speaker; speaker looks at viewer.
+            if speaking:
+                look_x, look_y = 0, 0
+            else:
+                speaker_idx = visible.index(speaker) if speaker in visible else 0
+                look_x = -4 if idx > speaker_idx else 4
+                look_y = 1
+            puppet = render_puppet(
+                character_id=cid,
+                character=cast_characters.get(cid),
+                t=t + idx * 0.35,
+                speaking=speaking,
+                mouth_shape=shape,
+                emotion=emotion if speaking else "calm",
+                look_x=look_x,
+                look_y=look_y,
+                scale=1.0 if speaking or len(visible) == 1 else 0.92,
+            )
+            px, py = positions[idx]
+            # Keep feet above caption bar.
+            py = min(py, height - puppet.height - 78)
+            frame.alpha_composite(puppet, (px, py))
 
-        # Occasional blink bar for a bit of life.
-        if int(t * 2) % 7 == 0 and (t * 10) % 10 < 1.2:
-            bd = ImageDraw.Draw(host_frame)
-            eye_y = int(host_frame.height * 0.36)
-            bd.line((95, eye_y, 125, eye_y), fill=(40, 40, 50, 220), width=3)
-            bd.line((155, eye_y, 185, eye_y), fill=(40, 40, 50, 220), width=3)
-
-        host_x = 28
-        host_y = height - host_frame.height - 78 + bob
-        frame.alpha_composite(host_frame, (host_x, host_y))
+            label = speaker_names.get(cid) or cid
+            tw = draw_tmp = ImageDraw.Draw(frame).textlength(label, font=name_font)
+            pad = 10
+            lx = px + 24
+            ly = max(py - 8, 8)
+            ImageDraw.Draw(frame).rounded_rectangle(
+                (lx, ly, lx + tw + pad * 2, ly + 28),
+                radius=10,
+                fill=(15, 40, 80, 210) if speaking else (30, 30, 40, 160),
+            )
+            ImageDraw.Draw(frame).text((lx + pad, ly + 4), label, font=name_font, fill=(255, 255, 255, 255))
 
         draw = ImageDraw.Draw(frame)
-        if speaker_name:
-            label = speaker_name
-            tw = draw.textlength(label, font=name_font)
-            pad = 10
-            draw.rounded_rectangle(
-                (host_x, max(host_y - 34, 8), host_x + tw + pad * 2, max(host_y - 6, 36)),
-                radius=10,
-                fill=(15, 40, 80, 210),
-            )
-            draw.text((host_x + pad, max(host_y - 30, 12)), label, font=name_font, fill=(255, 255, 255, 255))
 
         # Caption bar
         draw.rectangle((0, height - 70, width, height), fill=(0, 0, 0, 170))
@@ -265,6 +288,9 @@ def make_talking_clip(
     interactive: str | None = None,
     host_images: dict[str, Path] | None = None,
     timeline: list[dict] | None = None,
+    on_screen: list[str] | None = None,
+    cast_characters: dict | None = None,
+    speaker_names: dict[str, str] | None = None,
 ) -> Path:
     duration = media_duration(audio)
     frames_dir = render_talking_frames(
@@ -278,6 +304,9 @@ def make_talking_clip(
         interactive=interactive,
         host_images=host_images,
         timeline=timeline,
+        on_screen=on_screen,
+        cast_characters=cast_characters,
+        speaker_names=speaker_names,
     )
     return frames_to_clip(frames_dir, audio, out_mp4)
 

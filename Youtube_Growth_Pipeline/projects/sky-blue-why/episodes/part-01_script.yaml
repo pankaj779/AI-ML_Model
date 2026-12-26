@@ -27,6 +27,7 @@ scenes:
     narration: When sunlight enters Earth’s atmosphere, it hits tiny air molecules.
     image_prompt: anime sunlight rays entering Earth atmosphere hitting tiny air molecules, soft colorful sci-fi education look, same boy observing
   - id: "04"
+    on_screen: [sky_boy, sky_guide]
     interactive: Can you guess why blue spreads more?
     image_prompt: anime blue light scattering across bright blue sky with glowing particles, educational scene, same boy amazed
     lines:
@@ -42,6 +43,7 @@ scenes:
     narration: At sunset, the sky turns orange and red because the blue light scatters away, and only the longer red light reaches us.
     image_prompt: anime beautiful orange red sunset sky, same boy watching peacefully from a field
   - id: "06"
+    on_screen: [sky_boy, sky_guide]
     interactive: Comment the next topic you want!
     image_prompt: anime boy smiling and pointing at bright blue sky, happy ending scene, outdoor field
     lines:

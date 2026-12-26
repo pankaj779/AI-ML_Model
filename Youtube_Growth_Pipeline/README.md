@@ -73,12 +73,14 @@ python run_pipeline.py --project sky-blue-why --lang en --simple
 
 ## What “talking” means on this laptop
 
-- Host appears on screen and mouth moves with the voice
-- Light bob / blink motion
+- 2D puppets with eyes, mouth, hands, and legs
+- Speaker talks, gestures, and looks at the viewer
+- Other on-screen characters stay visible, blink, and look toward the speaker
 - Captions + speaker name
 - Short interactive question banners
 - Scene `emotion` changes speed/pitch/volume
 - Scene `speaker` or `lines` can switch characters and voices
+- Optional `on_screen: [sky_boy, sky_guide]` to keep both characters in frame
 
 Example dialogue scene:
 

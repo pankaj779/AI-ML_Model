@@ -17,6 +17,7 @@ from src.cast import (  # noqa: E402
     normalize_cast,
     prompt_lock_for,
     scene_lines,
+    scene_on_screen,
     spoken_text,
     voice_for_character,
 )
@@ -235,6 +236,11 @@ def render_language(
                 dialog_text=narration,
             )
             print(f"[talking] scene {sid}")
+            visible = scene_on_screen(scene, lines, cast_doc)
+            names = {
+                cid: display_name(cast_doc, cid, lang)
+                for cid in (cast_doc.get("characters") or {})
+            }
             make_talking_clip(
                 scene_image=image_paths[i],
                 host_image=default_host,
@@ -247,6 +253,9 @@ def render_language(
                 interactive=(scene.get("interactive") or None),
                 host_images=hosts,
                 timeline=timeline,
+                on_screen=visible,
+                cast_characters=cast_doc.get("characters") or {},
+                speaker_names=names,
             )
         clip_paths.append(clip_path)
 

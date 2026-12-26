@@ -26,6 +26,7 @@ scenes:
     narration: जब सूरज की रोशनी पृथ्वी के वायुमंडल में आती है, तो वह हवा के छोटे कणों से टकराती है।
     image_prompt: anime sunlight rays entering Earth atmosphere hitting tiny air molecules, soft colorful sci-fi education look, same boy observing
   - id: "04"
+    on_screen: [sky_boy, sky_guide]
     interactive: क्या आप बता सकते हो नीला रंग ज्यादा क्यों फैलता है?
     image_prompt: anime blue light scattering across bright blue sky with glowing particles, educational scene, same boy amazed
     lines:
@@ -41,6 +42,7 @@ scenes:
     narration: सूर्यास्त पर आसमान नारंगी और लाल हो जाता है, क्योंकि नीली रोशनी फैल जाती है और हम तक लंबी लाल रोशनी पहुँचती है।
     image_prompt: anime beautiful orange red sunset sky, same boy watching peacefully from a field
   - id: "06"
+    on_screen: [sky_boy, sky_guide]
     interactive: कमेंट में बताओ — अगला टॉपिक क्या हो?
     image_prompt: anime boy smiling and pointing at bright blue sky, happy ending scene, outdoor field
     lines:

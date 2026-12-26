@@ -9,13 +9,14 @@ Owner is strong at **stories**, weak on manual CapCut editing, and wants **autom
 ## Hardware reality
 - Current PC: HP EliteBook 840 G3 (i5-6300U, 8GB RAM, Intel HD 520) — **no CUDA GPU**
 - Cannot run AniSora / local AI video models
-- Pipeline style: **script → free TTS → anime stills → talking host + captions → MP4**
+- Pipeline style: **script → free TTS → anime stills → 2D puppets + captions → MP4**
 - Expensive RTX laptop deferred for later
 
 ## Chosen approach
 **Automated pipeline (not CapCut, not full app yet).**
 User gives topic/story → pipeline outputs publishable MP4 in **English and/or Hindi**.
-Talking host = free 2D lip sync (Rhubarb), light motion, captions, question banners.
+Talking host = free 2D puppets with lip sync, eye look/blink, hand gestures, and simple leg motion.
+Multi-character scenes keep everyone on screen; only the current speaker talks.
 Voices: per-character + emotion tone via Edge TTS rate/pitch/volume.
 Full AI character acting is not possible on current hardware.
 
@@ -52,6 +53,7 @@ Windows home path target:
 - Hindi script and `--lang en|hi|both` added
 - Per-character voices + emotion tone + multi-speaker dialogue added
 - Sky cast now includes Sky Boy and Mira
+- 2D puppet staging added for eyes/hands/legs and multi-character scenes
 
 ## Next plan
 1. User pulls `main` and renders a new topic
@@ -63,6 +65,10 @@ Before starting work:
 1. Read `projects/_MASTER.md`
 2. Read active project folder (`project.yaml`, `characters.yaml`, `story.md`)
 3. After changes: update those files in short bullets
+
+- Rendered `sky-blue-why/part-01/en/sky-blue-why_part-01_en.mp4`
+
+- Rendered `sky-blue-why/part-01/hi/sky-blue-why_part-01_hi.mp4`
 
 - Rendered `sky-blue-why/part-01/en/sky-blue-why_part-01_en.mp4`
 

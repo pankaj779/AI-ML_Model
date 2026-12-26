@@ -15,6 +15,8 @@ Friendly anime explainer. One curious boy discovers the answer.
 - Same story can be rendered in **English** and **Hindi**
 - Talking host stays on screen; captions, emotions, and short questions keep it interactive
 - Multi-character scenes must set `speaker` / `lines` so voices stay correct
+- If both characters are in a scene, set `on_screen: [sky_boy, sky_guide]`
+- Speaker talks and gestures; the other character stays visible and looks toward the speaker
 
 ## Part map
 | Part | Focus | Status |

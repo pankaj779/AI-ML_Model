@@ -1,4 +1,5 @@
 pipeline/.venv/
+pipeline/secrets/
 pipeline/**/__pycache__/
 pipeline/vendor/
 pipeline/assets/

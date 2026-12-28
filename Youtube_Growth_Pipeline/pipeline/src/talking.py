@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .emotions import normalize_emotion
 from .lipsync import mouth_at
+from .logo_strip import strip_corner_logo
 from .puppet import FEET_Y, HEIGHT, LIGHTS, WIDTH, render_puppet
 
 W, H = 1280, 720
@@ -74,6 +75,9 @@ def _with_glow(puppet: Image.Image) -> Image.Image:
 def _load_background(path: Path) -> Image.Image:
     with Image.open(path) as im:
         image = im.convert("RGB")
+    # Custom diagram slides live in the project folder and have no API logo.
+    if "backgrounds" not in path.parts:
+        image = strip_corner_logo(image)
     scale = max(W / image.width, H / image.height)
     image = image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.LANCZOS)
     left, top = (image.width - W) // 2, (image.height - H) // 2

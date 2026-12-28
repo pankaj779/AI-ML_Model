@@ -31,10 +31,11 @@ Windows home path target:
 `C:\Users\user\Documents\Youtube_Growth_Pipeline`
 
 ## Active project
-- **slug:** `sky-blue-why`
-- **title:** Why is the sky blue? / आसमान नीला क्यों है?
-- **status:** talking + bilingual upgrade
-- **details:** `projects/sky-blue-why/`
+- **slug:** `suraj-24-ghante`
+- **title:** अगर सूरज 24 घंटे के लिए गायब हो जाए? (Hindi, about 11.5 min, 44 scenes)
+- **status:** full script + voices done, sample rendered, **waiting for owner to approve the sample**
+- **details:** `projects/suraj-24-ghante/`
+- Earlier project: `sky-blue-why` (English + Hindi)
 
 ## Channel rules
 1. One idea per short video first, then longer multi-part topics.
@@ -43,7 +44,9 @@ Windows home path target:
 4. Never rely on CapCut cloud animations.
 5. Current languages: **English + Hindi**.
 6. Every new character needs locked look + EN/HI voices in `characters.yaml`.
-7. Scenes should set `emotion`, and multi-speaker scenes should use `lines`.
+7. Backgrounds must have **no people** in them; the pipeline draws the characters on top.
+8. Each video needs its own story. YouTube does not pay for videos that look mass-produced from a template.
+9. Scenes should set `emotion`, and multi-speaker scenes should use `lines`.
 
 ## Done so far
 - Manual CapCut path tried → too slow
@@ -54,26 +57,17 @@ Windows home path target:
 - Per-character voices + emotion tone + multi-speaker dialogue added
 - Sky cast now includes Sky Boy and Mira
 - 2D puppet staging added for eyes/hands/legs and multi-character scenes
+- Characters redrawn; Dadi / दादी added; empty backgrounds; run/walk, close shots, day/warm/night light
+- Long-video support: resumes after failures, splits long captions, no temporary frame files
 
 ## Next plan
-1. User pulls `main` and renders a new topic
-2. Keep Sky Boy continuity across parts
-3. Later: YouTube/Instagram upload automation
+1. Owner approves the `suraj-24-ghante` sample (or asks for changes)
+2. Render the full video
+3. Build vertical 9:16 Shorts/Reels (20-30s) from it; scene picks are in its `story.md`
+4. Later: YouTube/Instagram upload automation (needs the owner's accounts)
 
 ## How agents must remember
 Before starting work:
 1. Read `projects/_MASTER.md`
 2. Read active project folder (`project.yaml`, `characters.yaml`, `story.md`)
 3. After changes: update those files in short bullets
-
-- Rendered `sky-blue-why/part-01/en/sky-blue-why_part-01_en.mp4`
-
-- Rendered `sky-blue-why/part-01/hi/sky-blue-why_part-01_hi.mp4`
-
-- Rendered `sky-blue-why/part-01/en/sky-blue-why_part-01_en.mp4`
-
-- Rendered `sky-blue-why/part-01/hi/sky-blue-why_part-01_hi.mp4`
-
-- Rendered `sky-blue-why/part-01/en/sky-blue-why_part-01_en.mp4`
-
-- Rendered `sky-blue-why/part-01/hi/sky-blue-why_part-01_hi.mp4`

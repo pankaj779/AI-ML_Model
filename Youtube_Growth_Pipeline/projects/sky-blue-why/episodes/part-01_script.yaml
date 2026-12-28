@@ -15,21 +15,21 @@ scenes:
     emotion: curious
     narration: Hey! Have you ever looked up and wondered… why is the sky blue?
     interactive: Think… why is the sky blue?
-    image_prompt: anime boy looking up at bright blue sky, curious expression, outdoor grassy field, sunny day
+    image_prompt: bright blue sky over an open grassy field, sunny day, white clouds
   - id: "02"
     speaker: sky_boy
     emotion: amazed
     narration: Sunlight looks white, but it’s actually made of many colors — red, orange, yellow, green, blue, and violet.
-    image_prompt: same boy with glass prism on desk, white light splitting into a clear rainbow, bright educational room
+    image_prompt: bright classroom desk with a glass prism splitting white light into a clear rainbow
   - id: "03"
     speaker: sky_boy
     emotion: serious
     narration: When sunlight enters Earth’s atmosphere, it hits tiny air molecules.
-    image_prompt: anime sunlight rays entering Earth atmosphere hitting tiny air molecules, soft colorful sci-fi education look, same boy observing
+    image_prompt: golden sunlight rays entering the blue atmosphere of planet Earth seen from space, tiny glowing particles
   - id: "04"
     on_screen: [sky_boy, sky_guide]
     interactive: Can you guess why blue spreads more?
-    image_prompt: anime blue light scattering across bright blue sky with glowing particles, educational scene, same boy amazed
+    image_prompt: bright blue sky filled with softly glowing blue light particles spreading everywhere
     lines:
       - speaker: sky_boy
         emotion: amazed
@@ -41,11 +41,11 @@ scenes:
     speaker: sky_boy
     emotion: calm
     narration: At sunset, the sky turns orange and red because the blue light scatters away, and only the longer red light reaches us.
-    image_prompt: anime beautiful orange red sunset sky, same boy watching peacefully from a field
+    image_prompt: beautiful orange and red sunset sky over a wide field
   - id: "06"
     on_screen: [sky_boy, sky_guide]
     interactive: Comment the next topic you want!
-    image_prompt: anime boy smiling and pointing at bright blue sky, happy ending scene, outdoor field
+    image_prompt: cheerful bright blue sky over green hills, sunny morning
     lines:
       - speaker: sky_boy
         emotion: happy

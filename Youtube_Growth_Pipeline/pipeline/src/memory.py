@@ -5,7 +5,7 @@ from typing import Any
 
 import yaml
 
-from .paths import project_dir, projects_dir
+from .paths import project_dir
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
@@ -35,19 +35,3 @@ def load_project(slug: str) -> dict[str, Any]:
 def load_script(slug: str, script_rel: str) -> dict[str, Any]:
     path = project_dir(slug) / script_rel
     return load_yaml(path)
-
-
-def character_prompt_lock(characters: dict[str, Any], speaker: str | None = None) -> str:
-    from .cast import normalize_cast, prompt_lock_for
-
-    return prompt_lock_for(normalize_cast(characters), speaker)
-
-
-def master_memory_path() -> Path:
-    return projects_dir() / "_MASTER.md"
-
-
-def append_master_note(note: str) -> None:
-    path = master_memory_path()
-    with path.open("a", encoding="utf-8") as f:
-        f.write(f"\n- {note.strip()}\n")

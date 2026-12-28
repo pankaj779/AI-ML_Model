@@ -65,40 +65,47 @@ videos\sky-blue-why\part-01\hi\sky-blue-why_part-01_hi.mp4
 python run_pipeline.py --project sky-blue-why --lang both --images-dir "D:\my_images"
 ```
 
-### Old zoom-only mode
+Name them `scene_01.png`, `scene_02.png` and so on (`.jpg` and `.webp` also work).
+
+### Long videos
+
+```powershell
+python run_pipeline.py --project suraj-24-ghante --lang hi --audio-only      # check the length
+python run_pipeline.py --project suraj-24-ghante --lang hi --scenes 01-03    # quick sample
+python run_pipeline.py --project suraj-24-ghante --lang hi                   # full video
+```
+
+If anything stops midway, run the same command again. Finished voices, images and scenes are reused.
+
+### Zoom-only mode
 
 ```powershell
 python run_pipeline.py --project sky-blue-why --lang en --simple
 ```
 
-## What “talking” means on this laptop
-
-- 2D puppets with eyes, mouth, hands, and legs
-- Speaker talks, gestures, and looks at the viewer
-- Other on-screen characters stay visible, blink, and look toward the speaker
-- Captions + speaker name
-- Short interactive question banners
-- Scene `emotion` changes speed/pitch/volume
-- Scene `speaker` or `lines` can switch characters and voices
-- Optional `on_screen: [sky_boy, sky_guide]` to keep both characters in frame
-
-Example dialogue scene:
+## Writing a scene
 
 ```yaml
-- id: "04"
-  lines:
-    - speaker: sky_boy
-      emotion: amazed
-      text: Blue light scatters more.
-    - speaker: sky_guide
-      emotion: calm
-      text: Yes. That is why the sky looks blue.
+- id: "24"
+  image_prompt: cozy village house interior lit by clay lamps   # scenery only, no people
+  light: warm          # day, warm, night
+  shot: wide           # wide, close
+  action: stand        # stand, walk, run
+  mood: sad            # face of whoever is listening
+  badge: घंटा 8         # label in the top-left corner
+  interactive: कमेंट करो!  # banner in the last seconds
+  on_screen: [sky_boy, dadi]
+  lines:               # [speaker, emotion, text] or [speaker, emotion, text, pause seconds]
+    - [dadi, happy, "अरे मेरे बच्चे!"]
+    - [sky_boy, sad, "दादी, आपको डर नहीं लगा?", 0.4]
 ```
 
-Supported emotions: `neutral`, `curious`, `excited`, `happy`, `amazed`, `calm`, `serious`, `sad`, `whisper`, `angry`.
+Use `background_from: "24"` instead of `image_prompt` to reuse another scene's picture.
 
-This is free 2D talking animation. It is not full AI character walking/acting.
-Free Edge TTS cannot do true dramatic acting styles, so emotion is done with tone controls.
+Emotions: `neutral`, `curious`, `excited`, `happy`, `amazed`, `calm`, `serious`, `sad`, `whisper`, `scared`, `angry`.
+They change the face, the hands, and the voice's speed, pitch and volume.
+
+Characters are defined in `characters.yaml`: `look` sets the drawing, `voices` and `voice_tune` set the voice.
 
 ## Free tools used
 

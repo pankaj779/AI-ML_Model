@@ -28,7 +28,6 @@ def episode_root_dir(slug: str, part_id: str) -> Path:
     path = videos_dir() / slug / part_id
     path.mkdir(parents=True, exist_ok=True)
     (path / "images").mkdir(exist_ok=True)
-    (path / "host").mkdir(exist_ok=True)
     return path
 
 
@@ -39,5 +38,5 @@ def episode_work_dir(slug: str, part_id: str, lang: str = "en") -> Path:
     (path / "audio").mkdir(exist_ok=True)
     (path / "clips").mkdir(exist_ok=True)
     (path / "lipsync").mkdir(exist_ok=True)
-    (path / "frames").mkdir(exist_ok=True)
+    (path / "voices").mkdir(exist_ok=True)
     return path

@@ -1,330 +1,218 @@
 #!/usr/bin/env python3
-"""Run one episode: script → voiced dialogue → talking hosts → MP4."""
+"""Run one episode: script → voices → backgrounds → 2D characters → MP4."""
 
 from __future__ import annotations
 
 import argparse
-import shutil
+import hashlib
+import json
 import sys
+from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from src.assemble import concat_audio, concat_clips, make_silence, make_zoomed_clip, media_duration  # noqa: E402
+from src.assemble import RATE, concat_clips, load_speech, make_zoomed_clip, silence, write_wav  # noqa: E402
+from src.captions import NAME_COLORS, write_captions  # noqa: E402
 from src.cast import (  # noqa: E402
+    character_prompt,
     display_name,
+    get_character,
     normalize_cast,
-    prompt_lock_for,
+    on_screen,
     scene_lines,
-    scene_on_screen,
-    spoken_text,
-    voice_for_character,
+    voice_for,
 )
-from src.images import generate_host_portrait, generate_scene_images  # noqa: E402
+from src.emotions import tone_for  # noqa: E402
+from src.images import BACKGROUND_STYLE, background_prompt, generate_backgrounds  # noqa: E402
 from src.languages import expand_langs, script_for  # noqa: E402
-from src.lipsync import mp3_to_wav, run_rhubarb  # noqa: E402
-from src.memory import append_master_note, load_project, load_script  # noqa: E402
-from src.paths import episode_root_dir, episode_work_dir  # noqa: E402
-from src.setup_talking import ensure_talking_tools  # noqa: E402
-from src.talking import ensure_host_image, make_talking_clip  # noqa: E402
+from src.lipsync import run_rhubarb  # noqa: E402
+from src.memory import load_project, load_script  # noqa: E402
+from src.paths import episode_root_dir, episode_work_dir, videos_dir  # noqa: E402
+from src.setup_talking import ensure_talking_tools, fonts_dir  # noqa: E402
+from src.talking import FPS, render_scene  # noqa: E402
 from src.tts import synthesize  # noqa: E402
 
-
-HOST_ACCENTS = {
-    "sky_boy": (55, 110, 180),
-    "sky_guide": (180, 80, 130),
-}
+LINE_GAP = 0.22
+SCENE_TAIL = 0.45
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Youtube Growth Pipeline")
-    p.add_argument("--project", required=True, help="Project slug, e.g. sky-blue-why")
+    p.add_argument("--project", required=True, help="Project slug, e.g. suraj-24-ghante")
     p.add_argument("--lang", default="en", help="en, hi, or both")
-    p.add_argument(
-        "--script",
-        default=None,
-        help="Script yaml relative to project folder (overrides language default)",
-    )
-    p.add_argument(
-        "--images-dir",
-        default=None,
-        help="Optional folder of existing scene_*.png images (skip image API)",
-    )
-    p.add_argument("--skip-images", action="store_true", help="Reuse images already in work dir")
-    p.add_argument("--voice", default=None, help="Override Edge TTS voice for all speakers")
-    p.add_argument("--no-pace", action="store_true", help="Do not wait between free image calls")
-    p.add_argument(
-        "--simple",
-        action="store_true",
-        help="Old mode: zoom-only scenes, no talking host",
-    )
+    p.add_argument("--script", default=None, help="Script yaml relative to the project folder")
+    p.add_argument("--scenes", default=None, help="Only these scenes, e.g. 01-04 or 01,05,09 (makes a sample)")
+    p.add_argument("--images-dir", default=None, help="Use your own scene_<id>.png/.jpg/.webp images")
+    p.add_argument("--voice", default=None, help="Use one Edge TTS voice for every character")
+    p.add_argument("--audio-only", action="store_true", help="Make the voices and report the length, then stop")
+    p.add_argument("--simple", action="store_true", help="Zoom-only scenes, no 2D characters")
     return p.parse_args()
 
 
-def resolve_existing_images(images_dir: Path, scenes: list[dict]) -> list[Path]:
-    paths: list[Path] = []
-    files = sorted(images_dir.glob("*.png")) + sorted(images_dir.glob("*.jpg"))
-    if len(files) < len(scenes):
-        raise SystemExit(f"Need {len(scenes)} images in {images_dir}, found {len(files)}")
-    for i, scene in enumerate(scenes):
-        sid = scene.get("id", f"{i+1:02d}")
-        preferred = list(images_dir.glob(f"scene_{sid}.*"))
-        path = preferred[0] if preferred else files[i]
-        paths.append(path)
-    return paths
+def pick_scenes(scenes: list[dict], selection: str | None) -> list[dict]:
+    if not selection:
+        return scenes
+    ids = [s["id"] for s in scenes]
+    wanted: set[str] = set()
+    for part in selection.split(","):
+        first, _, last = part.strip().partition("-")
+        for sid in filter(None, (first, last)):
+            if sid not in ids:
+                raise SystemExit(f"--scenes: no scene '{sid}'. Available: {ids[0]} to {ids[-1]}")
+        wanted.update(ids[ids.index(first) : ids.index(last or first) + 1])
+    return [s for s in scenes if s["id"] in wanted]
 
 
-def prepare_images(
-    *,
-    args: argparse.Namespace,
-    scenes: list[dict],
-    images_out: Path,
-    character_lock: str,
-) -> list[Path]:
-    if args.images_dir:
-        image_paths = resolve_existing_images(Path(args.images_dir), scenes)
-        copied: list[Path] = []
-        for i, src in enumerate(image_paths, start=1):
-            dest = images_out / f"scene_{scenes[i - 1].get('id', f'{i:02d}')}{src.suffix.lower()}"
-            shutil.copy2(src, dest)
-            copied.append(dest)
-        return copied
-    existing = list(images_out.glob("scene_*.png")) + list(images_out.glob("scene_*.jpg"))
-    if args.skip_images or len(existing) >= len(scenes):
-        return resolve_existing_images(images_out, scenes)
-    return generate_scene_images(
-        scenes,
-        images_out,
-        character_lock,
-        pace=not args.no_pace,
-    )
-
-
-def prepare_hosts(
-    *,
-    cast_doc: dict,
-    host_dir: Path,
-    skip_generate: bool,
-) -> dict[str, Path]:
-    host_dir.mkdir(parents=True, exist_ok=True)
-    hosts: dict[str, Path] = {}
-    for cid in (cast_doc.get("characters") or {}):
-        host_path = host_dir / f"{cid}.png"
-        if host_path.exists() and host_path.stat().st_size > 20_000:
-            hosts[cid] = host_path
-            continue
-        if skip_generate:
-            hosts[cid] = ensure_host_image(
-                host_path,
-                accent=HOST_ACCENTS.get(cid, (55, 110, 180)),
-            )
-            continue
-        try:
-            print(f"[host] generating portrait for {cid}")
-            hosts[cid] = generate_host_portrait(host_path, prompt_lock_for(cast_doc, cid))
-        except Exception as exc:  # noqa: BLE001
-            print(f"[host] generate failed for {cid} ({exc}); using fallback host")
-            hosts[cid] = ensure_host_image(
-                host_path,
-                accent=HOST_ACCENTS.get(cid, (55, 110, 180)),
-            )
-    return hosts
-
-
-def synthesize_scene_audio(
-    *,
-    lines: list[dict[str, str]],
-    cast_doc: dict,
-    lang: str,
-    audio_dir: Path,
-    scene_id: str,
-    voice_override: str | None,
-) -> tuple[Path, list[dict]]:
-    audio_dir.mkdir(parents=True, exist_ok=True)
-    silence = audio_dir / "_gap.mp3"
-    if len(lines) > 1 and not silence.exists():
-        make_silence(silence, 180)
-
-    parts: list[Path] = []
-    timeline: list[dict] = []
-    cursor = 0.0
-    for idx, line in enumerate(lines, start=1):
-        speaker = line["speaker"]
-        emotion = line["emotion"]
-        voice = voice_for_character(cast_doc, speaker, lang, voice_override)
-        part_path = audio_dir / f"scene_{scene_id}_line_{idx:02d}.mp3"
-        print(f"  [tts] {speaker} / {emotion} / {voice}")
-        synthesize(line["text"], part_path, voice=voice, emotion=emotion)
-        dur = media_duration(part_path)
-        timeline.append(
-            {
-                "start": cursor,
-                "end": cursor + dur,
-                "speaker": speaker,
-                "emotion": emotion,
-                "caption": line["text"],
-                "name": display_name(cast_doc, speaker, lang),
-            }
-        )
-        parts.append(part_path)
-        cursor += dur
-        if idx < len(lines):
-            parts.append(silence)
-            cursor += media_duration(silence)
-
-    out_path = audio_dir / f"scene_{scene_id}.mp3"
-    concat_audio(parts, out_path)
-    return out_path, timeline
-
-
-def render_language(
-    *,
-    args: argparse.Namespace,
-    project: dict,
-    cast_doc: dict,
-    lang: str,
-    image_paths: list[Path],
-    hosts: dict[str, Path],
-) -> Path:
-    script_rel = script_for(project, lang, args.script if args.lang != "both" else None)
-    script = load_script(args.project, script_rel)
-    part_id = script.get("part_id", "part-01")
-    scenes = script.get("scenes") or []
+def load_scenes(project: dict, slug: str, lang: str, args: argparse.Namespace) -> tuple[str, list[dict]]:
+    script = load_script(slug, script_for(project, lang, args.script))
+    scenes = [{**s, "id": str(s.get("id") or f"{i:02d}")} for i, s in enumerate(script.get("scenes") or [], start=1)]
     if not scenes:
         raise SystemExit(f"Script has no scenes for {lang}")
+    return script.get("part_id", "part-01"), pick_scenes(scenes, args.scenes)
 
+
+def background_id(scene: dict) -> str:
+    return str(scene.get("background_from") or scene["id"])
+
+
+def prepare_backgrounds(
+    args: argparse.Namespace, project: dict, cast: dict, script_scenes: list[dict], needed: list[str], out_dir: Path
+) -> dict[str, Path]:
+    if args.images_dir:
+        source = Path(args.images_dir)
+        paths = {}
+        for sid in needed:
+            found = [p for ext in ("png", "jpg", "jpeg", "webp") if (p := source / f"scene_{sid}.{ext}").exists()]
+            if not found:
+                raise SystemExit(f"Missing scene_{sid}.png (or .jpg/.webp) in {source}")
+            paths[sid] = found[0]
+        return paths
+
+    by_id = {s["id"]: s for s in script_scenes}
+    style = project.get("background_style") or BACKGROUND_STYLE
+    prompts = {}
+    for sid in needed:
+        if sid not in by_id or not by_id[sid].get("image_prompt"):
+            raise SystemExit(f"Scene {sid} needs an image_prompt")
+        prompt = by_id[sid]["image_prompt"]
+        prompts[sid] = character_prompt(cast, prompt) if args.simple else background_prompt(prompt, style)
+    return generate_backgrounds(prompts, out_dir)
+
+
+def build_audio(
+    scene: dict, lines: list[dict], cast: dict, lang: str, cache_dir: Path, override: str | None
+) -> tuple[Any, list[dict], float]:
+    track = silence(0.15)
+    timeline = []
+    for i, line in enumerate(lines):
+        speaker = line["speaker"]
+        tone = tone_for(line["emotion"], get_character(cast, speaker).get("voice_tune"))
+        speech = load_speech(synthesize(line["text"], cache_dir, voice_for(cast, speaker, lang, override), tone))
+        start = len(track) / RATE
+        track.extend(speech)
+        timeline.append({**line, "start": start, "end": len(track) / RATE, "name": display_name(cast, speaker, lang)})
+        track.extend(silence(line["pause"] + (LINE_GAP if i < len(lines) - 1 else SCENE_TAIL)))
+    # Whole number of video frames, so picture and sound cannot drift over a long video.
+    per_frame = RATE // FPS
+    track.extend(silence(((-len(track)) % per_frame) / RATE))
+    return track, timeline, len(track) / RATE
+
+
+def signature(*parts: Any) -> str:
+    digest = hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode("utf-8"))
+    for source in sorted((ROOT / "src").glob("*.py")):
+        digest.update(source.read_bytes())
+    return digest.hexdigest()
+
+
+def render_language(args: argparse.Namespace, project: dict, cast: dict, lang: str) -> Path | None:
+    part_id, scenes = load_scenes(project, args.project, lang, args)
+    root = episode_root_dir(args.project, part_id)
     work = episode_work_dir(args.project, part_id, lang)
-    audio_out = work / "audio"
-    clips_out = work / "clips"
-    lipsync_out = work / "lipsync"
-    main_id = cast_doc["main_character_id"]
-    default_host = hosts.get(main_id) or next(iter(hosts.values()))
+    print(f"\n=== {args.project} / {part_id} / {lang}: {len(scenes)} scenes ===")
 
-    print(f"\n=== Language: {lang} ===")
-    clip_paths: list[Path] = []
-    for i, scene in enumerate(scenes):
-        sid = str(scene.get("id", f"{i + 1:02d}"))
-        lines = scene_lines(scene, cast_doc)
-        if not lines:
-            raise SystemExit(f"Scene {sid} missing narration/lines")
-        narration = spoken_text(lines)
-        print(f"[scene {sid}] {len(lines)} line(s)")
-        audio_path, timeline = synthesize_scene_audio(
-            lines=lines,
-            cast_doc=cast_doc,
-            lang=lang,
-            audio_dir=audio_out,
-            scene_id=sid,
-            voice_override=args.voice,
+    prepared = []
+    for scene in scenes:
+        lines = scene_lines(scene, cast)
+        track, timeline, duration = build_audio(scene, lines, cast, lang, work / "voices", args.voice)
+        audio = work / "audio" / f"scene_{scene['id']}.wav"
+        write_wav(track, audio)
+        prepared.append((scene, lines, timeline, duration, audio))
+    total = sum(p[3] for p in prepared)
+    print(f"[voices] ready, video length {int(total // 60)}m {int(total % 60)}s")
+    if args.audio_only:
+        return None
+
+    full_scenes = load_scenes(project, args.project, lang, argparse.Namespace(script=args.script, scenes=None))[1]
+    needed = list(dict.fromkeys(background_id(s) for s in scenes))
+    images_dir = root / ("images_simple" if args.simple else "images")
+    images_dir.mkdir(exist_ok=True)
+    backgrounds = prepare_backgrounds(args, project, cast, full_scenes, needed, images_dir)
+
+    name_colors = {cid: NAME_COLORS[i % len(NAME_COLORS)] for i, cid in enumerate(cast["characters"])}
+    clips = []
+    for n, (scene, lines, timeline, duration, audio) in enumerate(prepared, start=1):
+        sid = scene["id"]
+        background = backgrounds[background_id(scene)]
+        clip = work / "clips" / f"scene_{sid}{'_simple' if args.simple else ''}.mp4"
+        clips.append(clip)
+        sig_file = clip.with_suffix(".sig")
+        index = full_scenes.index(scene)
+        sig = signature(
+            scene, timeline, index, cast["characters"],
+            hashlib.sha1(background.read_bytes()).hexdigest(), hashlib.sha1(audio.read_bytes()).hexdigest(),
         )
-        clip_path = clips_out / f"scene_{sid}.mp4"
-
+        if clip.exists() and sig_file.exists() and sig_file.read_text() == sig:
+            print(f"[scene {n}/{len(prepared)}] {sid} already done")
+            continue
+        print(f"[scene {n}/{len(prepared)}] {sid} ({duration:.0f}s)")
         if args.simple:
-            print(f"[assemble-simple] scene {sid}")
-            zoom_end = 1.12 if i % 2 == 0 else 1.08
-            make_zoomed_clip(image_paths[i], audio_path, clip_path, zoom_end=zoom_end)
+            make_zoomed_clip(background, audio, clip, duration=duration)
         else:
-            print(f"[lipsync] scene {sid}")
-            wav_path = lipsync_out / f"scene_{sid}.wav"
-            mp3_to_wav(audio_path, wav_path)
-            cues_path = lipsync_out / f"scene_{sid}.json"
+            visible = on_screen(scene, lines, cast)
             cues = run_rhubarb(
-                wav_path,
-                cues_path,
-                lang=lang,
-                dialog_text=narration,
+                audio, work / "lipsync" / f"scene_{sid}.json", lang=lang,
+                dialog_text=" ".join(line["text"] for line in lines),
             )
-            print(f"[talking] scene {sid}")
-            visible = scene_on_screen(scene, lines, cast_doc)
-            names = {
-                cid: display_name(cast_doc, cid, lang)
-                for cid in (cast_doc.get("characters") or {})
-            }
-            make_talking_clip(
-                scene_image=image_paths[i],
-                host_image=default_host,
-                audio=audio_path,
-                cues_json=cues,
-                caption=narration,
-                lang=lang,
-                work_dir=work / "frames" / f"scene_{sid}",
-                out_mp4=clip_path,
-                interactive=(scene.get("interactive") or None),
-                host_images=hosts,
-                timeline=timeline,
-                on_screen=visible,
-                cast_characters=cast_doc.get("characters") or {},
-                speaker_names=names,
+            # Beside the fonts folder, so FFmpeg can be given relative names.
+            captions = fonts_dir().parent / f"captions_{args.project}_{lang}.ass"
+            write_captions(
+                captions, lang=lang, timeline=timeline, duration=duration,
+                name_colors=name_colors if len(visible) > 1 else {},
+                badge=scene.get("badge"), banner=scene.get("interactive"),
             )
-        clip_paths.append(clip_path)
+            render_scene(
+                background=background, audio=audio, captions=captions, fonts_dir=fonts_dir(), out_mp4=clip,
+                duration=duration, cues=cues.get("mouthCues") or [], timeline=timeline, visible=visible,
+                characters=cast["characters"], scene=scene, index=index,
+            )
+            captions.unlink()
+        sig_file.write_text(sig)
 
-    final_path = work / f"{args.project}_{part_id}_{lang}.mp4"
-    print("[concat] final video")
-    concat_clips(clip_paths, final_path)
-    return final_path
+    suffix = "_sample" if args.scenes else ""
+    final = work / f"{args.project}_{part_id}_{lang}{suffix}.mp4"
+    print("[final] joining scenes")
+    concat_clips(clips, final)
+    return final
 
 
 def main() -> int:
     args = parse_args()
     project = load_project(args.project)
-    cast_doc = normalize_cast(project.get("_characters") or {})
-    langs = expand_langs(args.lang)
-    character_lock = prompt_lock_for(cast_doc)
-
-    base_script_rel = script_for(project, "en", args.script if args.lang == "en" else None)
-    base_script = load_script(args.project, base_script_rel)
-    part_id = base_script.get("part_id", "part-01")
-    base_scenes = base_script.get("scenes") or []
-    if not base_scenes:
-        raise SystemExit("Base script has no scenes")
-
-    root = episode_root_dir(args.project, part_id)
-    images_out = root / "images"
-    host_dir = root / "host"
-
-    print(f"Project: {args.project}")
-    print(f"Part:    {part_id}")
-    print(f"Langs:   {', '.join(langs)}")
-    print(f"Cast:    {', '.join((cast_doc.get('characters') or {}).keys())}")
-    print(f"Root:    {root}")
-
-    if not args.simple:
+    cast = normalize_cast(project.get("_characters") or {})
+    if not (args.simple or args.audio_only):
         ensure_talking_tools()
 
-    image_paths = prepare_images(
-        args=args,
-        scenes=base_scenes,
-        images_out=images_out,
-        character_lock=character_lock,
-    )
-    hosts = prepare_hosts(
-        cast_doc=cast_doc,
-        host_dir=host_dir,
-        skip_generate=bool(args.simple or args.images_dir or args.skip_images),
-    )
-
-    finals: list[Path] = []
-    for lang in langs:
-        finals.append(
-            render_language(
-                args=args,
-                project=project,
-                cast_doc=cast_doc,
-                lang=lang,
-                image_paths=image_paths,
-                hosts=hosts,
-            )
-        )
-
-    for final_path in finals:
-        note = f"Rendered `{final_path.relative_to(root.parents[1])}`"
-        try:
-            append_master_note(note)
-        except OSError:
-            pass
-        print("\nDONE")
-        print(final_path)
+    for lang in expand_langs(args.lang):
+        final = render_language(args, project, cast, lang)
+        if final:
+            # Kept with the outputs: writing it to _MASTER.md made every render block the next git pull.
+            with (videos_dir() / "render_log.txt").open("a", encoding="utf-8") as log:
+                log.write(f"{datetime.now():%Y-%m-%d %H:%M}  {final.relative_to(videos_dir())}\n")
+            print(f"\nDONE\n{final}")
     return 0
 
 

@@ -1,7 +1,7 @@
 pipeline/.venv/
 pipeline/**/__pycache__/
 pipeline/vendor/
-pipeline/assets/fonts/*.ttf
+pipeline/assets/
 videos/**/*.mp4
 videos/**/*.mp3
 videos/**/*.wav
@@ -9,5 +9,7 @@ videos/**/*.png
 videos/**/*.jpg
 videos/**/*.json
 videos/**/*.txt
+videos/**/*.sig
+videos/**/*.part
 !videos/.gitkeep
 !projects/**/episodes/.gitkeep

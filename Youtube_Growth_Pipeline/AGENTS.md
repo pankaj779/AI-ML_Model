@@ -26,6 +26,14 @@ Update `_MASTER.md` and the active project files with short bullets:
 - Scene `emotion` changes tone
 - Multi-speaker scenes use `lines` with `speaker` + `emotion` + `text`
 - Use `on_screen` when more than one character should stay visible
+- `voice_tune` in `characters.yaml` separates two characters who share a voice (Hindi has only one male and one female voice)
+
+## Backgrounds
+- `image_prompt` describes scenery only, never people
+- Reuse a background with `background_from` to save image waiting time
+
+## Before a long render
+- Run `--audio-only` to check the length, then `--scenes` for a sample the owner approves
 
 ## Do not
 - Suggest CapCut cloud animations as the main path

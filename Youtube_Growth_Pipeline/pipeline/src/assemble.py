@@ -1,159 +1,68 @@
 from __future__ import annotations
 
-import json
 import subprocess
+import wave
+from array import array
 from pathlib import Path
 
-
-def run(cmd: list[str]) -> None:
-    print(" ", " ".join(cmd[:8]), "…")
-    subprocess.run(cmd, check=True)
+RATE = 24000
 
 
-def media_duration(path: Path) -> float:
-    cmd = [
-        "ffprobe",
-        "-v",
-        "error",
-        "-show_entries",
-        "format=duration",
-        "-of",
-        "json",
-        str(path),
-    ]
-    out = subprocess.check_output(cmd, text=True)
-    data = json.loads(out)
-    return float(data["format"]["duration"])
+def run_ffmpeg(args: list[str], *, cwd: Path | None = None) -> None:
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *args], check=True, cwd=cwd)
 
 
-def make_zoomed_clip(
-    image: Path,
-    audio: Path,
-    out_mp4: Path,
-    *,
-    width: int = 1280,
-    height: int = 720,
-    fps: int = 30,
-    zoom_end: float = 1.12,
-) -> Path:
-    """Ken Burns style slow zoom over still + narration audio."""
-    out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    duration = media_duration(audio)
-    frames = max(int(duration * fps) + 1, fps)
-    # zoom increases linearly from 1 to zoom_end
-    z_expr = f"min(1+({zoom_end}-1)*on/{frames},{zoom_end})"
+def load_speech(mp3: Path, *, threshold: int = 260, keep_sec: float = 0.06) -> array:
+    """Decode to mono samples and trim the silence Edge TTS adds around every line."""
+    raw = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-i", str(mp3), "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"],
+        check=True,
+        stdout=subprocess.PIPE,
+    ).stdout
+    samples = array("h")
+    samples.frombytes(raw)
+    start, end = 0, len(samples)
+    while start < end and abs(samples[start]) < threshold:
+        start += 1
+    while end > start and abs(samples[end - 1]) < threshold:
+        end -= 1
+    keep = int(keep_sec * RATE)
+    return samples[max(0, start - keep) : end + keep]
+
+
+def silence(seconds: float) -> array:
+    return array("h", bytes(2 * int(seconds * RATE)))
+
+
+def write_wav(samples: array, out_path: Path) -> None:
+    with wave.open(str(out_path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(RATE)
+        wav.writeframes(samples.tobytes())
+
+
+def make_zoomed_clip(image: Path, audio: Path, out_mp4: Path, *, duration: float, fps: int = 30) -> None:
+    """Slow zoom over a still image, used by --simple mode."""
+    frames = max(int(duration * fps), 1)
     vf = (
-        f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-        f"crop={width}:{height},"
-        f"zoompan=z='{z_expr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-        f":d={frames}:s={width}x{height}:fps={fps},"
-        f"format=yuv420p"
+        "scale=2560:1440:force_original_aspect_ratio=increase,crop=2560:1440,"
+        f"zoompan=z='1+0.1*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        f":d={frames}:s=1280x720:fps={fps},format=yuv420p"
     )
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-loop",
-        "1",
-        "-i",
-        str(image),
-        "-i",
-        str(audio),
-        "-vf",
-        vf,
-        "-map",
-        "0:v:0",
-        "-map",
-        "1:a:0",
-        "-c:v",
-        "libx264",
-        "-tune",
-        "stillimage",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "192k",
-        "-shortest",
-        "-movflags",
-        "+faststart",
-        str(out_mp4),
-    ]
-    run(cmd)
-    return out_mp4
+    run_ffmpeg([
+        "-i", str(image), "-i", str(audio), "-vf", vf, "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "libx264", "-c:a", "aac", "-b:a", "128k", "-shortest", str(out_mp4),
+    ])
 
 
-def make_silence(out_path: Path, duration_ms: int = 180) -> Path:
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    seconds = max(duration_ms, 1) / 1000.0
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-f",
-        "lavfi",
-        "-i",
-        "anullsrc=r=24000:cl=mono",
-        "-t",
-        f"{seconds:.3f}",
-        "-q:a",
-        "9",
-        "-acodec",
-        "libmp3lame",
-        str(out_path),
-    ]
-    run(cmd)
-    return out_path
-
-
-def concat_audio(parts: list[Path], out_path: Path) -> Path:
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    if len(parts) == 1:
-        if parts[0].resolve() != out_path.resolve():
-            out_path.write_bytes(parts[0].read_bytes())
-        return out_path
-
-    list_file = out_path.with_suffix(".concat.txt")
-    lines = [f"file '{p.resolve().as_posix()}'" for p in parts]
-    list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-f",
-        "concat",
-        "-safe",
-        "0",
-        "-i",
-        str(list_file),
-        "-c:a",
-        "libmp3lame",
-        "-q:a",
-        "4",
-        str(out_path),
-    ]
-    run(cmd)
-    return out_path
-
-
-def concat_clips(clips: list[Path], out_mp4: Path) -> Path:
-    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+def concat_clips(clips: list[Path], out_mp4: Path) -> None:
     list_file = out_mp4.with_suffix(".txt")
-    lines = [f"file '{c.resolve().as_posix()}'" for c in clips]
-    list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    # Re-encode on concat to avoid non-monotonic audio DTS from raw stream copy.
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-f",
-        "concat",
-        "-safe",
-        "0",
-        "-i",
-        str(list_file),
-        "-c:v",
-        "libx264",
-        "-c:a",
-        "aac",
-        "-movflags",
-        "+faststart",
-        str(out_mp4),
-    ]
-    run(cmd)
-    return out_mp4
+    list_file.write_text("".join(f"file '{c.resolve().as_posix()}'\n" for c in clips), encoding="utf-8")
+    # Every clip has identical video settings, so only the audio is re-encoded (to YouTube loudness).
+    run_ffmpeg([
+        "-f", "concat", "-safe", "0", "-i", str(list_file), "-c:v", "copy",
+        "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
+        "-movflags", "+faststart", str(out_mp4),
+    ])
+    list_file.unlink()

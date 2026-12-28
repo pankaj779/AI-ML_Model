@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline smoke test: fake images + talking host + EN/HI TTS."""
+"""Smoke test: placeholder backgrounds + real voices + 2D characters, one short scene set in EN and HI."""
 
 from __future__ import annotations
 
@@ -32,6 +32,8 @@ def main() -> int:
         str(TMP),
         "--lang",
         "both",
+        "--scenes",
+        "01,04",
     ]
     print("Running:", " ".join(cmd))
     subprocess.run(cmd, check=True)

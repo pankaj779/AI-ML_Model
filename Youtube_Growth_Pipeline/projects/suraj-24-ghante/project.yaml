@@ -1,0 +1,6 @@
+slug: suraj-24-ghante
+title: अगर सूरज 24 घंटे के लिए गायब हो जाए?
+status: sample made, waiting for owner approval
+languages: [hi]
+scripts:
+  hi: episodes/part-01_script.hi.yaml

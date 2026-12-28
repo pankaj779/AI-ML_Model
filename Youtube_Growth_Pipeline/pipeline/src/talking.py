@@ -16,9 +16,11 @@ FPS = 12
 EASE_SEC = 0.35
 
 # shot: (character scale, y of the feet). A close shot crops the legs below the frame.
-SHOTS = {"wide": (1.1, 662), "close": (1.5, 930)}
+# A diagram shot keeps characters small and at the edges, so the picture can explain.
+SHOTS = {"wide": (1.1, 662), "close": (1.5, 930), "diagram": (0.8, 640)}
 ACTIONS = ("stand", "walk", "run")
 CENTERS = {1: (0.30,), 2: (0.25, 0.75), 3: (0.17, 0.5, 0.83)}
+DIAGRAM_CENTERS = {1: (0.09,), 2: (0.09, 0.91)}
 
 
 def _ease(x: float) -> float:
@@ -26,9 +28,11 @@ def _ease(x: float) -> float:
     return x * x * (3 - 2 * x)
 
 
-def _camera_box(size: tuple[int, int], progress: float, index: int, action: str) -> tuple[float, ...]:
+def _camera_box(size: tuple[int, int], progress: float, index: int, action: str, shot: str) -> tuple[float, ...]:
     """Crop window for a slow camera move; alternates so consecutive scenes feel different."""
     w, h = size
+    if shot == "diagram":
+        return (0, 0, w, h)
     if action in {"run", "walk"}:
         zoom, cx, cy = 1.35, 0.38 + 0.24 * progress, 0.5
     else:
@@ -105,7 +109,10 @@ def render_scene(
     if len(visible) == 3:
         scale *= 0.9
     shadow = _foot_shadow(scale)
-    centers = [c * W for c in CENTERS[len(visible)]]
+    layout = DIAGRAM_CENTERS if shot == "diagram" else CENTERS
+    if len(visible) not in layout:
+        raise SystemExit(f"Scene {scene.get('id')}: a diagram shot fits at most 2 characters")
+    centers = [c * W for c in layout[len(visible)]]
     total = max(1, round(duration * FPS))
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -124,7 +131,7 @@ def render_scene(
         for i in range(total):
             t = i / FPS
             line = next((x for x in timeline if x["start"] <= t < x["end"]), None)
-            box = _camera_box(base.size, i / max(total - 1, 1), index, action)
+            box = _camera_box(base.size, i / max(total - 1, 1), index, action, shot)
             frame = base.resize((W, H), Image.Resampling.BILINEAR, box=box).convert("RGBA")
             frame.alpha_composite(shade)
 
@@ -154,7 +161,7 @@ def render_scene(
                     puppet = _with_glow(puppet)
                 x = int(centers[slot] - WIDTH * scale / 2)
                 y = int(feet_y - FEET_Y * scale)
-                if shot == "wide":
+                if shot != "close":
                     frame.alpha_composite(shadow, (int(centers[slot] - shadow.width / 2), feet_y - shadow.height // 2))
                 visible_h = min(int(HEIGHT * scale), H - y)
                 src_x = max(0, -x)

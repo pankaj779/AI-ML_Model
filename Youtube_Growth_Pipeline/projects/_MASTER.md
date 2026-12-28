@@ -32,8 +32,8 @@ Windows home path target:
 
 ## Active project
 - **slug:** `suraj-24-ghante`
-- **title:** अगर सूरज 24 घंटे के लिए गायब हो जाए? (Hindi, about 11.5 min, 44 scenes)
-- **status:** full script + voices done, sample rendered, **waiting for owner to approve the sample**
+- **title:** अगर सूरज 24 घंटे के लिए गायब हो जाए? (Hindi, about 12 min, 44 scenes)
+- **status:** full video rendered with music (11 min 51 s), **waiting for owner to watch it**
 - **details:** `projects/suraj-24-ghante/`
 - Earlier project: `sky-blue-why` (English + Hindi)
 
@@ -58,13 +58,13 @@ Windows home path target:
 - Sky cast now includes Sky Boy and Mira
 - 2D puppet staging added for eyes/hands/legs and multi-character scenes
 - Characters redrawn; Dadi / दादी added; empty backgrounds; run/walk, close shots, day/warm/night light
+- Background music (CC0) that follows the mood; labelled diagrams for the science
 - Long-video support: resumes after failures, splits long captions, no temporary frame files
 
 ## Next plan
-1. Owner approves the `suraj-24-ghante` sample (or asks for changes)
-2. Render the full video
-3. Build vertical 9:16 Shorts/Reels (20-30s) from it; scene picks are in its `story.md`
-4. Later: YouTube/Instagram upload automation (needs the owner's accounts)
+1. Owner watches the full `suraj-24-ghante` video (or asks for changes)
+2. Build vertical 9:16 Shorts/Reels (20-30s) from it; scene picks are in its `story.md`
+3. Later: YouTube/Instagram upload automation (needs the owner's accounts)
 
 ## How agents must remember
 Before starting work:

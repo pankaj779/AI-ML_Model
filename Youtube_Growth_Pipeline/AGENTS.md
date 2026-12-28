@@ -32,6 +32,9 @@ Update `_MASTER.md` and the active project files with short bullets:
 - `image_prompt` describes scenery only, never people
 - Reuse a background with `background_from` to save image waiting time
 
+- The free image model cannot draw specific objects or diagrams reliably; look at every picture, and use `image:` with `shot: diagram` when viewers must see something exact
+- Explain science in everyday words with one simple comparison, and keep every claim correct
+
 ## Music
 - `music:` on a scene picks a track from `pipeline/music/`; only add tracks whose licence allows monetized videos, and list them in `CREDITS.md`
 

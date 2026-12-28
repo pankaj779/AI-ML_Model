@@ -38,7 +38,7 @@ from src.images import BACKGROUND_STYLE, background_prompt, generate_backgrounds
 from src.languages import expand_langs, script_for  # noqa: E402
 from src.lipsync import run_rhubarb  # noqa: E402
 from src.memory import load_project, load_script  # noqa: E402
-from src.paths import episode_root_dir, episode_work_dir, videos_dir  # noqa: E402
+from src.paths import episode_root_dir, episode_work_dir, project_dir, videos_dir  # noqa: E402
 from src.setup_talking import ensure_talking_tools, fonts_dir  # noqa: E402
 from src.talking import FPS, render_scene  # noqa: E402
 from src.tts import synthesize  # noqa: E402
@@ -105,12 +105,18 @@ def prepare_backgrounds(
     by_id = {s["id"]: s for s in script_scenes}
     style = project.get("background_style") or BACKGROUND_STYLE
     prompts = {}
+    own = {}
     for sid in needed:
+        if sid in by_id and by_id[sid].get("image"):
+            own[sid] = project_dir(args.project) / by_id[sid]["image"]
+            if not own[sid].exists():
+                raise SystemExit(f"Scene {sid}: image not found: {own[sid]}")
+            continue
         if sid not in by_id or not by_id[sid].get("image_prompt"):
-            raise SystemExit(f"Scene {sid} needs an image_prompt")
+            raise SystemExit(f"Scene {sid} needs an image_prompt (or image)")
         prompt = by_id[sid]["image_prompt"]
         prompts[sid] = character_prompt(cast, prompt) if args.simple else background_prompt(prompt, style)
-    return generate_backgrounds(prompts, out_dir)
+    return {**generate_backgrounds(prompts, out_dir), **own}
 
 
 def build_audio(

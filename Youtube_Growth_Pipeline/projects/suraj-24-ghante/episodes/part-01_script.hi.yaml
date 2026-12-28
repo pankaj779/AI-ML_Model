@@ -43,17 +43,18 @@ scenes:
       - [sky_guide, serious, "लेकिन सूरज इसी पल गायब हो चुका है। बस हमें पता नहीं है।", 0.4]
   - id: "05"
     light: day
-    image_prompt: deep space view, long golden beam of sunlight travelling across dark space toward small blue planet Earth
+    shot: diagram
+    image: backgrounds/scene_05.jpg
     lines:
       - [sky_boy, curious, "पता क्यों नहीं है? सूरज तो सामने चमक रहा है!"]
       - [sky_guide, calm, "क्योंकि सूरज हमसे करीब पंद्रह करोड़ किलोमीटर दूर है। उसकी रोशनी को यहाँ पहुँचने में आठ मिनट और बीस सेकंड लगते हैं।"]
-      - [sky_guide, curious, "यानी तुम हमेशा आठ मिनट पुराना सूरज देखते हो।"]
+      - [sky_guide, curious, "जैसे दूर से आई चिट्ठी, जिसकी खबर हमेशा थोड़ी पुरानी होती है। यानी तुम हमेशा आठ मिनट पुराना सूरज देखते हो!"]
   - id: "06"
     light: day
     image_prompt: solar system seen from space with glowing curved orbit lines around an empty dark centre, planets drifting
     lines:
       - [sky_boy, amazed, "और धरती? वो तो सूरज के खिंचाव से घूमती है। वो भी तुरंत भटक जाएगी?"]
-      - [sky_guide, serious, "नहीं। गुरुत्वाकर्षण का असर भी रोशनी की ही रफ़्तार से चलता है। इसलिए आठ मिनट तक धरती भी एक ऐसे सूरज का चक्कर लगाएगी, जो वहाँ है ही नहीं!", 0.4]
+      - [sky_guide, serious, "नहीं। सूरज का खिंचाव, यानी ग्रैविटी, भी रोशनी की ही रफ़्तार से चलती है। इसलिए आठ मिनट तक धरती भी एक ऐसे सूरज का चक्कर लगाएगी, जो वहाँ है ही नहीं!", 0.4]
 
   # ---------- DARKNESS FALLS ----------
   - id: "07"
@@ -73,14 +74,14 @@ scenes:
   - id: "09"
     mood: scared
     light: night
-    image_prompt: large full moon fading into darkness over the ocean at night, half dissolved, mysterious
+    image_prompt: calm ocean under a black sky, one single very dim dark grey moon barely visible, stars, mysterious
     lines:
       - [sky_guide, serious, "लेकिन धरती के दूसरी तरफ़, जहाँ रात थी, वहाँ लोगों ने कुछ और देखा। चाँद अचानक बुझ गया।"]
       - [sky_boy, scared, "चाँद भी?"]
       - [sky_guide, calm, "चाँद की अपनी रोशनी नहीं होती। वो सूरज का आईना है। सूरज गया, तो आईना भी काला।"]
   - id: "10"
     light: night
-    image_prompt: giant planet Jupiter glowing alone in a black starry sky above dark hills
+    image_prompt: one very bright golden star shining alone in a deep black starry sky above dark hills
     lines:
       - [sky_boy, curious, "तो फिर वो चमकता हुआ क्या है?"]
       - [sky_guide, curious, "वो बृहस्पति है! वो इतना दूर है कि उस तक आखिरी धूप अभी पहुँची ही नहीं। अंधेरा होने के बाद भी वो एक घंटे से ज़्यादा चमकता रहेगा।"]
@@ -126,7 +127,7 @@ scenes:
   - id: "15"
     light: night
     badge: घंटा 3
-    image_prompt: huge field of solar panels at night, useless and dark, reflecting only stars
+    image: backgrounds/scene_15.jpg
     lines:
       - [sky_boy, curious, "अरे, ये देखो! इतने सारे सोलर पैनल!"]
       - [sky_guide, serious, "और अब सब के सब बेकार। दुनिया भर की सोलर बिजली, एक झटके में ज़ीरो।"]
@@ -141,7 +142,8 @@ scenes:
   - id: "17"
     light: night
     badge: घंटा 4
-    image_prompt: communication satellite with solar panels floating in total darkness above the night side of Earth
+    shot: diagram
+    image: backgrounds/scene_17.jpg
     lines:
       - [sky_guide, calm, "और असली मुसीबत तो हमारे सिर के ऊपर है। हमारे सैटेलाइट।"]
       - [sky_boy, curious, "वो भी सूरज से चलते हैं?"]
@@ -178,7 +180,7 @@ scenes:
     image_prompt: vast desert sand dunes at night covered with thin frost, stars, freezing blue atmosphere
     lines:
       - [sky_boy, curious, "तो क्या हम सब जम जाएँगे?"]
-      - [sky_guide, calm, "चौबीस घंटे में नहीं। रेगिस्तान जैसी सूखी जगहों पर तापमान तेज़ी से गिरेगा, शायद पंद्रह-बीस डिग्री या उससे भी ज़्यादा।"]
+      - [sky_guide, calm, "चौबीस घंटे में नहीं। रेगिस्तान जैसी सूखी जगहों पर तापमान तेज़ी से गिरेगा, शायद पंद्रह-बीस डिग्री या उससे भी ज़्यादा। क्योंकि वहाँ की सूखी हवा गर्मी को रोक नहीं पाती।"]
   - id: "22"
     light: night
     image_prompt: calm dark ocean at night with warm mist rising from the water, stars reflecting on waves
@@ -214,7 +216,7 @@ scenes:
   - id: "26"
     light: warm
     badge: घंटा 10
-    image_prompt: village courtyard at night with a big bonfire, clay lamps in a circle, blankets on wooden cots, starry sky
+    image_prompt: village courtyard at night with a big bonfire in the middle, mud huts, warm orange firelight, starry sky, wide view
     on_screen: [sky_boy, dadi, sky_guide]
     lines:
       - [sky_guide, happy, "दादी ने पूरे गाँव को एक जगह बुला लिया। आग जली, कंबल बँटे, और सबके लिए गरम चाय बनी।"]
@@ -246,7 +248,8 @@ scenes:
     mood: sad
     light: night
     badge: घंटा 15
-    image_prompt: planet Earth alone in deep black space flying in a straight line with a faint glowing trail, no sun
+    shot: diagram
+    image: backgrounds/scene_29.jpg
     lines:
       - [sky_boy, curious, "मीरा, बिना सूरज के धरती इस वक्त है कहाँ?"]
       - [sky_guide, serious, "सीधी जा रही है। एक गेंद को धागे से बाँधकर घुमाओ, और धागा टूट जाए, तो गेंद सीधी निकल जाती है ना? बस वही।"]
@@ -264,14 +267,14 @@ scenes:
     lines:
       - [sky_guide, curious, "और एक चीज़ चुपचाप बदल गई है। समंदर का चढ़ना और उतरना।"]
       - [sky_boy, amazed, "वो तो चाँद की वजह से होता है ना?"]
-      - [sky_guide, calm, "ज्वार-भाटे में चाँद का हाथ सबसे बड़ा है, पर करीब एक तिहाई ताकत सूरज की होती है। सूरज गया, तो ज्वार भी कमज़ोर पड़ गया।"]
+      - [sky_guide, calm, "हाँ, सबसे ज़्यादा चाँद की वजह से। पर उसमें करीब एक तिहाई हाथ सूरज का भी है। सूरज गया, तो पानी का चढ़ना भी कम हो गया।"]
 
   # ---------- MORNING THAT NEVER CAME ----------
   - id: "32"
     mood: sad
     light: night
     badge: घंटा 18, सुबह 6 बजे
-    image_prompt: village horizon at dawn time but completely dark, black sky with stars, rooster silhouette on a roof
+    image_prompt: small village rooftops with a rooster silhouette, deep black midnight sky full of stars
     on_screen: [sky_boy, dadi]
     lines:
       - [dadi, sad, "सुबह के छह बज गए। सत्तर साल में पहली बार, मेरे आँगन में सुबह नहीं आई।", 0.7]
@@ -289,7 +292,7 @@ scenes:
     mood: scared
     light: night
     badge: "अगर सूरज न लौटे: 1 साल"
-    image_prompt: entire planet Earth frozen white with ice, floating in black space without sun, haunting
+    image_prompt: planet Earth completely frozen white with ice, floating in deep black space, stars, haunting
     lines:
       - [sky_guide, sad, "एक साल में औसत तापमान माइनस सत्तर डिग्री के आसपास। समंदर ऊपर से जम चुके होंगे।"]
       - [sky_boy, scared, "मतलब सब खत्म?"]
@@ -318,7 +321,7 @@ scenes:
     mood: scared
     light: night
     badge: घंटा 24, दोपहर 12:00
-    image_prompt: crowd of tiny village lamps on a dark hilltop facing the black horizon, everyone waiting, tense, hopeful
+    image_prompt: open grassland at night covered with hundreds of small glowing oil lamps, deep blue starry sky, wide view
     on_screen: [sky_boy, sky_guide]
     lines:
       - [sky_boy, excited, "चौबीस घंटे पूरे! पाँच... चार... तीन... दो... एक!", 1.0]
@@ -353,7 +356,8 @@ scenes:
       - [sky_boy, curious, "मतलब?"]
   - id: "41"
     light: day
-    image_prompt: solar system diagram art in space, sun in the centre, Earth on a slightly stretched glowing oval orbit
+    shot: diagram
+    image: backgrounds/scene_41.jpg
     lines:
       - [sky_guide, serious, "याद है, धरती एक दिन सीधी चली थी? जब सूरज ने उसे दोबारा पकड़ा, तो रास्ता थोड़ा बदल चुका था।"]
       - [sky_guide, serious, "अब धरती का चक्कर पहले से हल्का सा अलग है। साल में सूरज की दूरी थोड़ी ज़्यादा या थोड़ी कम बदल सकती है।"]
@@ -362,7 +366,7 @@ scenes:
   # ---------- ENDING ----------
   - id: "42"
     light: warm
-    image_prompt: peaceful indian village at golden sunset, warm orange sky, one clay lamp glowing on a wall
+    background_from: "39"
     on_screen: [sky_boy, dadi]
     lines:
       - [sky_boy, calm, "दादी, अब तो सूरज है। फिर आपने दीया क्यों जलाया?"]
@@ -370,7 +374,7 @@ scenes:
   - id: "43"
     light: warm
     shot: close
-    background_from: "42"
+    background_from: "39"
     lines:
       - [sky_boy, calm, "डरो मत। असल में सूरज ऐसे अचानक गायब नहीं हो सकता। वो अभी करीब पाँच अरब साल और चमकेगा।"]
       - [sky_boy, happy, "पर कल सुबह जब धूप खिड़की से अंदर आए, तो एक बार मुस्कुरा देना।", 0.4]

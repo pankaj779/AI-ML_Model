@@ -89,7 +89,7 @@ python run_pipeline.py --project sky-blue-why --lang en --simple
 - id: "24"
   image_prompt: cozy village house interior lit by clay lamps   # scenery only, no people
   light: warm          # day, warm, night
-  shot: wide           # wide, close
+  shot: wide           # wide, close, diagram (small characters at the edges)
   action: stand        # stand, walk, run
   mood: sad            # face of whoever is listening
   music: warm          # mystery, tense, warm, none; plays until another scene changes it
@@ -101,7 +101,8 @@ python run_pipeline.py --project sky-blue-why --lang en --simple
     - [sky_boy, sad, "दादी, आपको डर नहीं लगा?", 0.4]
 ```
 
-Use `background_from: "24"` instead of `image_prompt` to reuse another scene's picture.
+Instead of `image_prompt` you can use `background_from: "24"` to reuse another scene's picture,
+or `image: backgrounds/my_photo.jpg` for your own picture inside the project folder.
 
 Emotions: `neutral`, `curious`, `excited`, `happy`, `amazed`, `calm`, `serious`, `sad`, `whisper`, `scared`, `angry`.
 They change the face, the hands, and the voice's speed, pitch and volume.

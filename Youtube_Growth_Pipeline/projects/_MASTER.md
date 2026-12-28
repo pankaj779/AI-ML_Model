@@ -61,8 +61,15 @@ Windows home path target:
 - Background music (CC0) that follows the mood; labelled diagrams for the science
 - Long-video support: resumes after failures, splits long captions, no temporary frame files
 
+## Channel
+- Name: एक सवाल
+- Handle: @EkSawalTV
+- Channel ID: UCDCgPkbIPyxTcHlxvmshlzg
+- Created: 2026-12-28. Profile picture is set. Description and banner still need to be published in YouTube Studio.
+- Assets: `projects/channel/banner_2560x1440.jpg`, `projects/channel/profile.jpg`
+
 ## Next plan
-1. Owner creates the YouTube channel. Recommended name: एक सवाल, because topics will include science, stories, and real-life events.
+1. Owner finishes channel description and banner in YouTube Studio.
 2. Prepare and connect the upload step. Upload only after the owner says go. Never upload before that.
 3. First upload: Hindi Sun video, with title, description, hashtags, and cover picture
 4. Later: 20-30s Shorts/Reels from this video, then Instagram

@@ -8,23 +8,6 @@ from .languages import RHUBARB_RECOGNIZER
 from .setup_talking import ensure_rhubarb
 
 
-def mp3_to_wav(mp3_path: Path, wav_path: Path) -> Path:
-    wav_path.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-i",
-        str(mp3_path),
-        "-ac",
-        "1",
-        "-ar",
-        "16000",
-        str(wav_path),
-    ]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return wav_path
-
-
 def run_rhubarb(
     wav_path: Path,
     out_json: Path,

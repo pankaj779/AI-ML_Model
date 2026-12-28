@@ -1,0 +1,52 @@
+# Cast sheet. Keep looks and voices the same in every video.
+# "look" is what the pipeline draws. "voice_tune" permanently shifts a voice (rate %, pitch Hz).
+main_character_id: sky_boy
+
+style_lock: 2D anime illustration, consistent character design, no text
+
+characters:
+  sky_boy:
+    display_name: {en: Sky, hi: स्काई}
+    age_look: young teenage boy
+    hair: short messy black hair
+    outfit: blue denim jacket over white t-shirt
+    voices: {en: en-US-GuyNeural, hi: hi-IN-MadhurNeural}
+    look: {hair_style: short, outfit_style: jacket}
+
+  sky_guide:
+    display_name: {en: Mira, hi: मीरा}
+    age_look: young teenage girl
+    hair: long dark hair with an orange clip
+    outfit: light blue hoodie
+    voices: {en: en-IN-NeerjaNeural, hi: hi-IN-SwaraNeural}
+    look:
+      hair_style: long
+      outfit_style: hoodie
+      hair: "#3A2630"
+      hair_shine: "#6A4656"
+      eyes: "#3D5A3A"
+      outfit: "#7EBCE6"
+      accent: "#FFFFFF"
+      pants: "#4A4F78"
+      shoes: "#F2C6D0"
+      clip: "#F2A33C"
+
+  dadi:
+    display_name: {en: Dadi, hi: दादी}
+    age_look: kind elderly Indian grandmother
+    hair: grey hair in a bun
+    outfit: red saree with golden border
+    voices: {en: en-IN-NeerjaNeural, hi: hi-IN-SwaraNeural}
+    voice_tune: {rate: -12, pitch: -22}
+    look:
+      hair_style: bun
+      outfit_style: saree
+      skin: "#EFC49C"
+      hair: "#C9C9D2"
+      hair_shine: "#EDEDF2"
+      outfit: "#B4485E"
+      accent: "#F1C75B"
+      shoes: "#7A4A35"
+      glasses: true
+      wrinkles: true
+      bindi: "#C62839"

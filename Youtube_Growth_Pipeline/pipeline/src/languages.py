@@ -29,17 +29,6 @@ def expand_langs(value: str | None) -> list[str]:
     return list(SUPPORTED) if lang == "both" else [lang]
 
 
-def voice_for(project: dict[str, Any], lang: str, override: str | None = None) -> str:
-    if override:
-        return override
-    voices = project.get("voices") or {}
-    if isinstance(voices, dict) and voices.get(lang):
-        return str(voices[lang])
-    if lang == "en" and project.get("voice"):
-        return str(project["voice"])
-    return DEFAULT_VOICES[lang]
-
-
 def script_for(project: dict[str, Any], lang: str, override: str | None = None) -> str:
     if override:
         return override
@@ -47,12 +36,10 @@ def script_for(project: dict[str, Any], lang: str, override: str | None = None) 
     if isinstance(scripts, dict) and scripts.get(lang):
         return str(scripts[lang])
     parts = project.get("parts") or []
-    if not parts:
-        raise SystemExit("No parts in project.yaml and no --script given")
-    part = parts[0]
+    part = parts[0] if parts else {}
     by_lang = part.get("script_files") or {}
     if isinstance(by_lang, dict) and by_lang.get(lang):
         return str(by_lang[lang])
     if lang == "en" and part.get("script_file"):
         return str(part["script_file"])
-    raise SystemExit(f"No script configured for language '{lang}'")
+    raise SystemExit(f"This project has no '{lang}' script. Available: {', '.join(scripts) or 'none'}")

@@ -1,82 +1,34 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import time
 from pathlib import Path
 
 import edge_tts
 
-from .emotions import tone_for
-
-FALLBACK_VOICES = {
-    "en": ["en-US-GuyNeural", "en-IN-NeerjaNeural", "en-IN-PrabhatNeural"],
-    "hi": ["hi-IN-MadhurNeural", "hi-IN-SwaraNeural"],
-}
+MAX_ATTEMPTS = 6
 
 
-async def _save(
-    text: str,
-    voice: str,
-    out_path: Path,
-    *,
-    rate: str,
-    pitch: str,
-    volume: str,
-) -> None:
-    communicate = edge_tts.Communicate(
-        text=text.strip(),
-        voice=voice,
-        rate=rate,
-        pitch=pitch,
-        volume=volume,
-    )
-    await communicate.save(str(out_path))
+def synthesize(text: str, cache_dir: Path, voice: str, tone: dict[str, str]) -> Path:
+    """Speak one line. Identical lines are cached so a re-run only makes what is missing."""
+    key = "|".join([voice, tone["rate"], tone["pitch"], tone["volume"], text])
+    out_path = cache_dir / f"{hashlib.sha1(key.encode('utf-8')).hexdigest()[:16]}.mp3"
+    if out_path.exists():
+        return out_path
 
-
-def _lang_guess(voice: str) -> str:
-    return "hi" if voice.lower().startswith("hi-") else "en"
-
-
-def synthesize(
-    text: str,
-    out_path: Path,
-    voice: str = "en-US-GuyNeural",
-    *,
-    emotion: str | None = None,
-    rate: str | None = None,
-    pitch: str | None = None,
-    volume: str | None = None,
-) -> Path:
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    tone = tone_for(emotion)
-    rate = rate or tone["rate"]
-    pitch = pitch or tone["pitch"]
-    volume = volume or tone["volume"]
-
-    voices = [voice] + [v for v in FALLBACK_VOICES[_lang_guess(voice)] if v != voice]
-    last_err: Exception | None = None
-    for candidate in voices:
-        for retry in range(1, 4):
-            try:
-                if out_path.exists():
-                    out_path.unlink()
-                asyncio.run(
-                    _save(
-                        text,
-                        candidate,
-                        out_path,
-                        rate=rate,
-                        pitch=pitch,
-                        volume=volume,
-                    )
-                )
-                if out_path.exists() and out_path.stat().st_size > 0:
-                    if candidate != voice:
-                        print(f"  TTS fallback voice: {candidate}")
-                    return out_path
-            except Exception as exc:  # noqa: BLE001
-                last_err = exc
-                wait = min(2 * retry, 6)
-                print(f"  TTS retry {retry} with {candidate}: {exc}")
-                time.sleep(wait)
-    raise RuntimeError(f"TTS failed after retries: {last_err}")
+    tmp = out_path.with_suffix(".part")
+    error = ""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            asyncio.run(edge_tts.Communicate(text=text, voice=voice, **tone).save(str(tmp)))
+            if tmp.stat().st_size > 0:
+                tmp.replace(out_path)
+                return out_path
+            error = "empty audio"
+        except Exception as exc:  # noqa: BLE001 - edge-tts raises many network error types
+            error = str(exc)[:160]
+        print(f"  voice attempt {attempt} failed: {error}")
+        time.sleep(3 * attempt)
+    # Switching to another voice would change the character's identity mid-video, so stop instead.
+    raise SystemExit(f"Voice {voice} is not responding ({error}). Run the same command again to continue.")

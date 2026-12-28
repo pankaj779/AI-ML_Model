@@ -1,39 +1,32 @@
-# Cast sheet for this project. Keep voices + looks locked across parts.
+# Cast sheet. Keep looks and voices the same in every video.
+# "look" is what the pipeline draws. "voice_tune" permanently shifts a voice (rate %, pitch Hz).
 main_character_id: sky_boy
 
-style_lock: >
-  2D anime illustration, clean education look, consistent character design,
-  no text, no collage
+style_lock: 2D anime illustration, consistent character design, no text
 
 characters:
   sky_boy:
-    name: Sky Boy
-    name_hi: स्काई
-    display_name:
-      en: Sky Boy
-      hi: स्काई
+    display_name: {en: Sky, hi: स्काई}
     age_look: young teenage boy
     hair: short messy black hair
-    eyes: dark eyes
     outfit: blue denim jacket over white t-shirt
-    vibe: curious, friendly, learning
-    voices:
-      en: en-US-GuyNeural
-      hi: hi-IN-MadhurNeural
-    negative: different hair color, hoodie only, text, watermark logo clutter
+    voices: {en: en-US-GuyNeural, hi: hi-IN-MadhurNeural}
+    look: {hair_style: short, outfit_style: jacket}
 
   sky_guide:
-    name: Mira
-    name_hi: मीरा
-    display_name:
-      en: Mira
-      hi: मीरा
+    display_name: {en: Mira, hi: मीरा}
     age_look: young teenage girl
-    hair: shoulder length dark hair
-    eyes: dark eyes
+    hair: long dark hair with an orange clip
     outfit: light blue hoodie
-    vibe: calm, smart, helpful
-    voices:
-      en: en-IN-NeerjaNeural
-      hi: hi-IN-SwaraNeural
-    negative: different hair color, text, watermark logo clutter
+    voices: {en: en-IN-NeerjaNeural, hi: hi-IN-SwaraNeural}
+    look:
+      hair_style: long
+      outfit_style: hoodie
+      hair: "#3A2630"
+      hair_shine: "#6A4656"
+      eyes: "#3D5A3A"
+      outfit: "#7EBCE6"
+      accent: "#FFFFFF"
+      pants: "#4A4F78"
+      shoes: "#F2C6D0"
+      clip: "#F2A33C"

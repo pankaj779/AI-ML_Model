@@ -15,13 +15,13 @@ RHUBARB_BASE = (
 )
 
 FONT_URLS = {
-    "NotoSans-Regular.ttf": (
+    "NotoSans-Bold.ttf": (
         "https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/"
-        "NotoSans/NotoSans-Regular.ttf"
+        "NotoSans/NotoSans-Bold.ttf"
     ),
-    "NotoSansDevanagari-Regular.ttf": (
+    "NotoSansDevanagari-Bold.ttf": (
         "https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/"
-        "NotoSansDevanagari/NotoSansDevanagari-Regular.ttf"
+        "NotoSansDevanagari/NotoSansDevanagari-Bold.ttf"
     ),
 }
 
@@ -93,65 +93,17 @@ def ensure_rhubarb() -> Path:
     return binary
 
 
-def _windows_font_candidates(lang: str) -> list[Path]:
-    windir = Path(r"C:\Windows\Fonts")
-    if lang == "hi":
-        return [
-            windir / "Nirmala.ttf",
-            windir / "NirmalaB.ttf",
-            windir / "mangal.ttf",
-        ]
-    return [windir / "arial.ttf", windir / "segoeui.ttf"]
-
-
-def _linux_font_candidates(lang: str) -> list[Path]:
-    if lang == "hi":
-        return [
-            Path("/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"),
-            Path("/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"),
-        ]
-    return [
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-        Path("/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"),
-    ]
-
-
 def ensure_fonts() -> None:
     for name, url in FONT_URLS.items():
         dest = fonts_dir() / name
         if dest.exists():
             continue
         print(f"[setup] downloading font {name}")
-        try:
-            urlretrieve(url, dest)
-        except Exception as exc:  # noqa: BLE001
-            print(f"  font download skipped: {exc}")
+        tmp = dest.with_suffix(".part")
+        urlretrieve(url, tmp)
+        tmp.replace(dest)
 
 
-def font_for(lang: str) -> Path:
+def ensure_talking_tools() -> None:
     ensure_fonts()
-    preferred = (
-        fonts_dir() / "NotoSansDevanagari-Regular.ttf"
-        if lang == "hi"
-        else fonts_dir() / "NotoSans-Regular.ttf"
-    )
-    if preferred.exists():
-        return preferred
-
-    candidates = []
-    system = platform.system().lower()
-    if system.startswith("win"):
-        candidates.extend(_windows_font_candidates(lang))
-    else:
-        candidates.extend(_linux_font_candidates(lang))
-    for path in candidates:
-        if path.exists():
-            return path
-    raise SystemExit(
-        "No usable font found for captions. Re-run setup or install Noto fonts."
-    )
-
-
-def ensure_talking_tools() -> Path:
-    ensure_fonts()
-    return ensure_rhubarb()
+    ensure_rhubarb()

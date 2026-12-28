@@ -8,6 +8,8 @@ from pathlib import Path
 import requests
 from PIL import Image
 
+from .logo_strip import strip_corner_logo
+
 POLLINATIONS_URL = "https://image.pollinations.ai/prompt/{prompt}"
 MIN_GAP_SEC = 46
 MAX_FAILURES = 8
@@ -52,7 +54,7 @@ def fetch_image(prompt: str, out_path: Path, *, seed: int, width: int = 768, hei
                 continue
             resp.raise_for_status()
             with Image.open(io.BytesIO(resp.content)) as im:
-                image = im.convert("RGB")
+                image = strip_corner_logo(im)
             # Written under a temporary name so an interrupted save is never reused.
             tmp = out_path.with_suffix(".part")
             image.save(tmp, format="PNG")

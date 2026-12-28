@@ -117,6 +117,36 @@ Characters are defined in `characters.yaml`: `look` sets the drawing, `voices` a
 - **Music:** CC0 (public domain) tracks, listed in `pipeline/music/CREDITS.md`
 - **Edit:** FFmpeg + Pillow
 
+## YouTube upload
+
+Upload stays locked. A normal run only prints the plan. Nothing goes to YouTube until you pass `--confirm-upload`, and only after you say go.
+
+One-time Google setup, signed in as the account that owns `@EkSawalTV`:
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/).
+2. Create a project, for example `Ek Sawal Upload`.
+3. Enable **YouTube Data API v3**.
+4. Open **OAuth consent screen**. Choose External. Add your Gmail as a test user.
+5. Open **Credentials** → **Create credentials** → **OAuth client ID** → **Desktop app**.
+6. Download the JSON and save it as:
+
+```text
+C:\Users\user\Documents\Youtube_Growth_Pipeline\pipeline\secrets\client_secret.json
+```
+
+Then, in the pipeline folder:
+
+```powershell
+pip install -r requirements.txt
+python run_pipeline.py --project suraj-24-ghante --lang hi
+python make_shorts.py --project suraj-24-ghante --lang hi
+python upload_youtube.py --auth
+python upload_youtube.py --project suraj-24-ghante --lang hi
+python upload_youtube.py --project suraj-24-ghante --lang hi --shorts
+```
+
+The first upload command only shows the title, file, and privacy. The default privacy is **private**.
+
 ## Project memory
 
 Before any new part, read:

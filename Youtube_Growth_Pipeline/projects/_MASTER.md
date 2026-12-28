@@ -60,21 +60,26 @@ Windows home path target:
 - Characters redrawn; Dadi / दादी added; empty backgrounds; run/walk, close shots, day/warm/night light
 - Background music (CC0) that follows the mood; labelled diagrams for the science
 - Long-video support: resumes after failures, splits long captions, no temporary frame files
+- Free Pollinations backgrounds now cover the corner logo before render
+- YouTube upload and Shorts tools added; upload requires `--confirm-upload`
 
 ## Channel
 - Name: एक सवाल
 - Handle: @EkSawalTV
 - Channel ID: UCDCgPkbIPyxTcHlxvmshlzg
 - Contact email: eksawaltv@gmail.com
-- Created: 2026-12-28. Profile picture is set. Description, banner, and watermark still need Publish in YouTube Studio.
+- Created: 2026-12-28. Owner said channel profile setup is done.
 - Assets: `projects/channel/banner_2560x1440.jpg`, `projects/channel/profile.jpg`, `projects/channel/watermark_150.png`
+- Upload pack: `projects/suraj-24-ghante/upload.hi.yaml`
+- Thumbnail: `projects/suraj-24-ghante/thumbnail_hi.jpg`
 
 ## Next plan
-1. Owner finishes channel description and banner in YouTube Studio.
-2. Prepare and connect the upload step. Upload only after the owner says go. Never upload before that.
-3. First upload: Hindi Sun video, with title, description, hashtags, and cover picture
-4. Later: 20-30s Shorts/Reels from this video, then Instagram
-5. Later: speech speed can be tuned if the owner wants it slower
+1. Re-render the Sun video so the Pollinations corner logo is covered.
+2. Owner finishes Google login for upload: Desktop client JSON in `pipeline/secrets/client_secret.json`, then `python upload_youtube.py --auth`.
+3. Upload only after the owner says go. Default privacy is private. Never upload before that.
+4. First upload: Hindi Sun video, with the prepared title, description, hashtags, and cover.
+5. Then make and upload the 10 Shorts. Instagram stays later.
+6. Later: speech speed can be tuned if the owner wants it slower
 
 ## How agents must remember
 Before starting work:

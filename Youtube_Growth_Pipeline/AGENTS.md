@@ -41,6 +41,12 @@ Update `_MASTER.md` and the active project files with short bullets:
 ## Before a long render
 - Run `--audio-only` to check the length, then `--scenes` for a sample the owner approves
 
+## YouTube upload
+- Prepare title, description, tags, and thumbnail first
+- `upload_youtube.py` is a dry run unless `--confirm-upload` is passed
+- Never upload a video or Short until the owner gives a clear go-ahead
+- Default privacy is private
+
 ## Do not
 - Suggest CapCut cloud animations as the main path
 - Invent a new main character without writing them into `characters.yaml`

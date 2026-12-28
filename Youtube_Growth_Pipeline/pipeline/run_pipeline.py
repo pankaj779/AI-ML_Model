@@ -35,6 +35,7 @@ from src.cast import (  # noqa: E402
 )
 from src.emotions import tone_for  # noqa: E402
 from src.images import BACKGROUND_STYLE, background_prompt, generate_backgrounds  # noqa: E402
+from src.logo_strip import LOGO_STRIP_VERSION  # noqa: E402
 from src.languages import expand_langs, script_for  # noqa: E402
 from src.lipsync import run_rhubarb  # noqa: E402
 from src.memory import load_project, load_script  # noqa: E402
@@ -181,6 +182,7 @@ def render_language(args: argparse.Namespace, project: dict, cast: dict, lang: s
         sig = signature(
             {k: v for k, v in scene.items() if k != "music"}, timeline, index, cast["characters"],
             hashlib.sha1(background.read_bytes()).hexdigest(), hashlib.sha1(audio.read_bytes()).hexdigest(),
+            LOGO_STRIP_VERSION,
         )
         if clip.exists() and sig_file.exists() and sig_file.read_text() == sig:
             print(f"[scene {n}/{len(prepared)}] {sid} already done")

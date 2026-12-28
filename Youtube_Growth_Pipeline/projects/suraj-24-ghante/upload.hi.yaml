@@ -1,0 +1,70 @@
+channel_id: UCDCgPkbIPyxTcHlxvmshlzg
+language: hi
+category_id: "27"
+made_for_kids: false
+contains_synthetic_media: true
+privacy: private
+
+video:
+  file: videos/suraj-24-ghante/part-01/hi/suraj-24-ghante_part-01_hi.mp4
+  thumbnail: projects/suraj-24-ghante/thumbnail_hi.jpg
+  title: "अगर सूरज 24 घंटे के लिए गायब हो जाए?"
+  description: |
+    दोपहर के 12 बजकर 8 मिनट पर सूरज अचानक गायब हो गया।
+    अगले 24 घंटे में धरती के साथ क्या होगा?
+
+    स्काई और मीरा अंधेरे में दादी के गाँव पहुँचते हैं।
+    रात क्यों हो गई, चाँद क्यों बुझ गया, ठंड क्यों बढ़ी, और सूरज लौटा तो धरती का रास्ता क्यों बदल गया — ये सब आसान भाषा में।
+
+    सूरज की रोशनी को हम तक पहुँचने में 8 मिनट 20 सेकंड लगते हैं।
+    बिना सूरज के धरती सीधी भागने लगती है।
+    ऑक्सीजन एक ही दिन में खत्म नहीं होती।
+
+    अगला क्या गायब करें? चाँद, या धरती का घूमना?
+    कमेंट में बताओ।
+
+    चैनल: एक सवाल
+    संपर्क: eksawaltv@gmail.com
+
+    #सूरज #WhatIf #HindiScience #ScienceInHindi #SpaceFacts #WhatIfHindi #HindiStory #ScienceFacts
+  tags:
+    - सूरज
+    - सूरज गायब
+    - What If Hindi
+    - Hindi Science
+    - Science in Hindi
+    - Space Facts
+    - एक सवाल
+    - Ek Sawal
+
+shorts:
+  - id: "01"
+    title: "दोपहर में रात हो गई!"
+    scenes: ["01", "02"]
+  - id: "02"
+    title: "तुम 8 मिनट पुराना सूरज देखते हो"
+    scenes: ["05"]
+  - id: "03"
+    title: "चाँद भी बुझ गया"
+    scenes: ["09"]
+  - id: "04"
+    title: "सैटेलाइट का क्या होगा?"
+    scenes: ["17", "18"]
+  - id: "05"
+    title: "दादी और दीया"
+    scenes: ["24", "25"]
+  - id: "06"
+    title: "ऑक्सीजन खत्म हो जाएगी?"
+    scenes: ["28"]
+  - id: "07"
+    title: "धरती सीधी भाग रही है"
+    scenes: ["29"]
+  - id: "08"
+    title: "अगर सूरज कभी न लौटे"
+    scenes: ["33", "34"]
+  - id: "09"
+    title: "सूरज लौट आया!"
+    scenes: ["37", "38", "39"]
+  - id: "10"
+    title: "दीया क्यों जलाया?"
+    scenes: ["42", "43"]

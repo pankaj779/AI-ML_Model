@@ -33,7 +33,7 @@ Windows home path target:
 ## Active project
 - **slug:** `suraj-24-ghante`
 - **title:** अगर सूरज 24 घंटे के लिए गायब हो जाए? (Hindi, about 12 min, 44 scenes)
-- **status:** full video rendered with music (11 min 51 s), **waiting for owner to watch it**
+- **status:** owner watched it, liked it, and approved it for upload (11 min 51 s). Speech speed can be tuned later.
 - **details:** `projects/suraj-24-ghante/`
 - Earlier project: `sky-blue-why` (English + Hindi)
 
@@ -61,10 +61,20 @@ Windows home path target:
 - Background music (CC0) that follows the mood; labelled diagrams for the science
 - Long-video support: resumes after failures, splits long captions, no temporary frame files
 
+## Channel
+- Name: एक सवाल
+- Handle: @EkSawalTV
+- Channel ID: UCDCgPkbIPyxTcHlxvmshlzg
+- Contact email: eksawaltv@gmail.com
+- Created: 2026-12-28. Profile picture is set. Description, banner, and watermark still need Publish in YouTube Studio.
+- Assets: `projects/channel/banner_2560x1440.jpg`, `projects/channel/profile.jpg`, `projects/channel/watermark_150.png`
+
 ## Next plan
-1. Owner watches the full `suraj-24-ghante` video (or asks for changes)
-2. Build vertical 9:16 Shorts/Reels (20-30s) from it; scene picks are in its `story.md`
-3. Later: YouTube/Instagram upload automation (needs the owner's accounts)
+1. Owner finishes channel description and banner in YouTube Studio.
+2. Prepare and connect the upload step. Upload only after the owner says go. Never upload before that.
+3. First upload: Hindi Sun video, with title, description, hashtags, and cover picture
+4. Later: 20-30s Shorts/Reels from this video, then Instagram
+5. Later: speech speed can be tuned if the owner wants it slower
 
 ## How agents must remember
 Before starting work:

@@ -62,7 +62,7 @@ Windows home path target:
 - Long-video support: resumes after failures, splits long captions, no temporary frame files
 
 ## Next plan
-1. Owner creates the YouTube channel (name not chosen yet)
+1. Owner creates the YouTube channel. Recommended name: एक सवाल, because topics will include science, stories, and real-life events.
 2. Prepare and connect the upload step. Upload only after the owner says go. Never upload before that.
 3. First upload: Hindi Sun video, with title, description, hashtags, and cover picture
 4. Later: 20-30s Shorts/Reels from this video, then Instagram

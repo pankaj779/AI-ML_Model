@@ -65,8 +65,9 @@ Windows home path target:
 - Name: एक सवाल
 - Handle: @EkSawalTV
 - Channel ID: UCDCgPkbIPyxTcHlxvmshlzg
-- Created: 2026-12-28. Profile picture is set. Description and banner still need to be published in YouTube Studio.
-- Assets: `projects/channel/banner_2560x1440.jpg`, `projects/channel/profile.jpg`
+- Contact email: eksawaltv@gmail.com
+- Created: 2026-12-28. Profile picture is set. Description, banner, and watermark still need Publish in YouTube Studio.
+- Assets: `projects/channel/banner_2560x1440.jpg`, `projects/channel/profile.jpg`, `projects/channel/watermark_150.png`
 
 ## Next plan
 1. Owner finishes channel description and banner in YouTube Studio.

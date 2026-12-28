@@ -92,6 +92,7 @@ python run_pipeline.py --project sky-blue-why --lang en --simple
   shot: wide           # wide, close
   action: stand        # stand, walk, run
   mood: sad            # face of whoever is listening
+  music: warm          # mystery, tense, warm, none; plays until another scene changes it
   badge: घंटा 8         # label in the top-left corner
   interactive: कमेंट करो!  # banner in the last seconds
   on_screen: [sky_boy, dadi]
@@ -112,6 +113,7 @@ Characters are defined in `characters.yaml`: `look` sets the drawing, `voices` a
 - **Voice:** Microsoft Edge TTS (`edge-tts`)
 - **Images:** Pollinations Classic API
 - **Lip sync:** Rhubarb Lip Sync
+- **Music:** CC0 (public domain) tracks, listed in `pipeline/music/CREDITS.md`
 - **Edit:** FFmpeg + Pillow
 
 ## Project memory

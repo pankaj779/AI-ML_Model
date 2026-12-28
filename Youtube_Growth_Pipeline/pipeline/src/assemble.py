@@ -56,13 +56,71 @@ def make_zoomed_clip(image: Path, audio: Path, out_mp4: Path, *, duration: float
     ])
 
 
-def concat_clips(clips: list[Path], out_mp4: Path) -> None:
+def media_duration(path: Path) -> float:
+    out = subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)], text=True
+    )
+    return float(out)
+
+
+def music_segments(moods: list[tuple[str | None, float]], music_dir: Path) -> list[dict]:
+    """Turn (mood, seconds) per scene into music segments.
+
+    A track that returns later continues where it stopped, so it does not replay its opening.
+    """
+    segments: list[dict] = []
+    clock = 0.0
+    for mood, seconds in moods:
+        if segments and segments[-1]["mood"] == mood:
+            segments[-1]["length"] += seconds
+        else:
+            segments.append({"mood": mood, "start": clock, "length": seconds})
+        clock += seconds
+
+    played: dict[str, float] = {}
+    result = []
+    for seg in segments:
+        mood = seg["mood"]
+        if not mood:
+            continue
+        path = music_dir / f"{mood}.mp3"
+        if not path.exists():
+            known = ", ".join(sorted(p.stem for p in music_dir.glob("*.mp3")))
+            raise SystemExit(f"No music named '{mood}'. Available: {known}, or 'none'")
+        offset = played.get(mood, 0.0) % media_duration(path)
+        played[mood] = played.get(mood, 0.0) + seg["length"]
+        result.append({**seg, "path": path, "offset": offset})
+    return result
+
+
+def _mix_filter(segments: list[dict]) -> str:
+    """Voice at YouTube loudness, with music underneath that drops while anyone speaks."""
+    voice = "[0:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo"
+    if not segments:
+        return f"{voice}[out]"
+    parts = [f"{voice},asplit[voice][key]"]
+    for i, seg in enumerate(segments, start=1):
+        length = seg["length"] + 1.5  # overlaps the next mood for a crossfade
+        parts.append(
+            f"[{i}:a]atrim=start={seg['offset']:.3f}:duration={length:.3f},asetpts=PTS-STARTPTS,aresample=48000,"
+            f"aformat=channel_layouts=stereo,afade=t=in:d=1.5,afade=t=out:st={max(0, length - 2):.3f}:d=2,"
+            f"adelay={int(seg['start'] * 1000)}:all=1[m{i}]"
+        )
+    labels = "".join(f"[m{i}]" for i in range(1, len(segments) + 1))
+    parts.append(f"{labels}amix=inputs={len(segments)}:normalize=0,volume=-9dB[bed]")
+    parts.append("[bed][key]sidechaincompress=threshold=0.02:ratio=2.5:attack=80:release=1400[ducked]")
+    parts.append("[voice][ducked]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.84:level=0[out]")
+    return ";".join(parts)
+
+
+def concat_clips(clips: list[Path], out_mp4: Path, segments: list[dict]) -> None:
     list_file = out_mp4.with_suffix(".txt")
     list_file.write_text("".join(f"file '{c.resolve().as_posix()}'\n" for c in clips), encoding="utf-8")
-    # Every clip has identical video settings, so only the audio is re-encoded (to YouTube loudness).
+    music = [arg for seg in segments for arg in ("-stream_loop", "-1", "-i", str(seg["path"]))]
+    # Every clip has identical video settings, so the picture is copied and only the sound is mixed.
     run_ffmpeg([
-        "-f", "concat", "-safe", "0", "-i", str(list_file), "-c:v", "copy",
-        "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
-        "-movflags", "+faststart", str(out_mp4),
+        "-f", "concat", "-safe", "0", "-i", str(list_file), *music,
+        "-filter_complex", _mix_filter(segments), "-map", "0:v", "-map", "[out]",
+        "-c:v", "copy", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out_mp4),
     ])
     list_file.unlink()

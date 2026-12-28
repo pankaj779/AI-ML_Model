@@ -32,6 +32,9 @@ Update `_MASTER.md` and the active project files with short bullets:
 - `image_prompt` describes scenery only, never people
 - Reuse a background with `background_from` to save image waiting time
 
+## Music
+- `music:` on a scene picks a track from `pipeline/music/`; only add tracks whose licence allows monetized videos, and list them in `CREDITS.md`
+
 ## Before a long render
 - Run `--audio-only` to check the length, then `--scenes` for a sample the owner approves
 

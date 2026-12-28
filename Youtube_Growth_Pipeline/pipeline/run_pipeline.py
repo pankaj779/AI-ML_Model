@@ -14,7 +14,15 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from src.assemble import RATE, concat_clips, load_speech, make_zoomed_clip, silence, write_wav  # noqa: E402
+from src.assemble import (  # noqa: E402
+    RATE,
+    concat_clips,
+    load_speech,
+    make_zoomed_clip,
+    music_segments,
+    silence,
+    write_wav,
+)
 from src.captions import NAME_COLORS, write_captions  # noqa: E402
 from src.cast import (  # noqa: E402
     character_prompt,
@@ -37,6 +45,8 @@ from src.tts import synthesize  # noqa: E402
 
 LINE_GAP = 0.22
 SCENE_TAIL = 0.45
+# Only these files change how a scene looks, so editing anything else keeps finished scenes.
+CLIP_SOURCES = ("captions.py", "lipsync.py", "puppet.py", "talking.py")
 
 
 def parse_args() -> argparse.Namespace:
@@ -48,6 +58,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--images-dir", default=None, help="Use your own scene_<id>.png/.jpg/.webp images")
     p.add_argument("--voice", default=None, help="Use one Edge TTS voice for every character")
     p.add_argument("--audio-only", action="store_true", help="Make the voices and report the length, then stop")
+    p.add_argument("--no-music", action="store_true", help="Leave out the background music")
     p.add_argument("--simple", action="store_true", help="Zoom-only scenes, no 2D characters")
     return p.parse_args()
 
@@ -123,8 +134,8 @@ def build_audio(
 
 def signature(*parts: Any) -> str:
     digest = hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode("utf-8"))
-    for source in sorted((ROOT / "src").glob("*.py")):
-        digest.update(source.read_bytes())
+    for name in CLIP_SOURCES:
+        digest.update((ROOT / "src" / name).read_bytes())
     return digest.hexdigest()
 
 
@@ -162,7 +173,7 @@ def render_language(args: argparse.Namespace, project: dict, cast: dict, lang: s
         sig_file = clip.with_suffix(".sig")
         index = full_scenes.index(scene)
         sig = signature(
-            scene, timeline, index, cast["characters"],
+            {k: v for k, v in scene.items() if k != "music"}, timeline, index, cast["characters"],
             hashlib.sha1(background.read_bytes()).hexdigest(), hashlib.sha1(audio.read_bytes()).hexdigest(),
         )
         if clip.exists() and sig_file.exists() and sig_file.read_text() == sig:
@@ -194,8 +205,14 @@ def render_language(args: argparse.Namespace, project: dict, cast: dict, lang: s
 
     suffix = "_sample" if args.scenes else ""
     final = work / f"{args.project}_{part_id}_{lang}{suffix}.mp4"
-    print("[final] joining scenes")
-    concat_clips(clips, final)
+    print("[final] joining scenes and mixing sound")
+    moods = {}
+    current = None
+    for scene in full_scenes:
+        current = scene.get("music") or current
+        moods[scene["id"]] = None if args.no_music or current == "none" else current
+    segments = music_segments([(moods[scene["id"]], duration) for scene, _, _, duration, _ in prepared], ROOT / "music")
+    concat_clips(clips, final, segments)
     return final
 
 

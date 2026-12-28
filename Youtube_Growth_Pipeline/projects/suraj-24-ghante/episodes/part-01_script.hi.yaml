@@ -1,10 +1,12 @@
 part_id: part-01
 title: अगर सूरज 24 घंटे के लिए गायब हो जाए?
 
+# music: keeps playing until another scene changes it (mystery, tense, warm, none)
 # Line format: [speaker, emotion, text] or [speaker, emotion, text, pause in seconds]
 scenes:
   # ---------- HOOK ----------
   - id: "01"
+    music: mystery
     light: night
     shot: close
     badge: दोपहर 12:08
@@ -31,6 +33,7 @@ scenes:
 
   # ---------- 8 MINUTES ----------
   - id: "04"
+    music: warm
     light: day
     badge: दोपहर 12:00
     image_prompt: sunny school rooftop terrace at noon, bright blue sky, water tank, city houses below
@@ -54,6 +57,7 @@ scenes:
 
   # ---------- DARKNESS FALLS ----------
   - id: "07"
+    music: mystery
     light: warm
     badge: दोपहर 12:08
     image_prompt: school rooftop with half the sky bright and half the sky turning suddenly black, dramatic light edge
@@ -84,6 +88,7 @@ scenes:
 
   # ---------- PANIC ----------
   - id: "11"
+    music: tense
     light: night
     badge: घंटा 1
     image_prompt: big old banyan tree at night with hundreds of birds returning to nests, dark sky, village edge
@@ -151,6 +156,7 @@ scenes:
       - [sky_guide, sad, "जीपीएस, टीवी, मौसम की खबर। घंटे बीतते जाएँगे, और एक-एक करके ये सब कमज़ोर पड़ते जाएँगे।", 0.3]
       - [sky_boy, serious, "तो रास्ता कैसे मिलेगा?"]
   - id: "19"
+    music: mystery
     light: night
     image_prompt: north star shining bright above a village path, big dipper constellation clearly visible, dark fields
     lines:
@@ -183,6 +189,7 @@ scenes:
 
   # ---------- DADI ----------
   - id: "23"
+    music: warm
     light: night
     badge: घंटा 8
     image_prompt: small indian village at night, mud houses with tiled roofs, one single house with a warm glowing lamp in window
@@ -225,6 +232,7 @@ scenes:
       - [sky_guide, calm, "हमारे दिमाग में एक घड़ी होती है, जो धूप देखकर चलती है। अंधेरे में शरीर मेलाटोनिन बनाता है, यानी नींद का हार्मोन।"]
       - [sky_guide, curious, "धूप ही शरीर को बताती है कि अब जागना है।"]
   - id: "28"
+    music: mystery
     light: night
     image_prompt: dark wheat field and trees at night, leaves drooping, faint blue starlight, quiet and still
     lines:
@@ -269,6 +277,7 @@ scenes:
       - [dadi, sad, "सुबह के छह बज गए। सत्तर साल में पहली बार, मेरे आँगन में सुबह नहीं आई।", 0.7]
       - [sky_boy, sad, "दादी... अगर सूरज कभी वापस नहीं आया तो?", 0.5]
   - id: "33"
+    music: tense
     mood: sad
     light: night
     badge: "अगर सूरज न लौटे: 1 हफ़्ता"
@@ -293,6 +302,7 @@ scenes:
 
   # ---------- COUNTDOWN ----------
   - id: "36"
+    music: warm
     mood: sad
     light: warm
     badge: घंटा 22
@@ -304,6 +314,7 @@ scenes:
       - [sky_guide, happy, "मैं बस आँखें बंद करके धूप में खड़ी रहूँगी।"]
       - [sky_boy, happy, "और मैं कभी नहीं कहूँगा कि आज बहुत गर्मी है!"]
   - id: "37"
+    music: tense
     mood: scared
     light: night
     badge: घंटा 24, दोपहर 12:00
@@ -322,6 +333,7 @@ scenes:
     lines:
       - [sky_boy, whisper, "वो आठ मिनट, मेरी ज़िंदगी के सबसे लंबे आठ मिनट थे।", 0.9]
   - id: "39"
+    music: warm
     light: warm
     badge: दोपहर 12:08
     image_prompt: magnificent golden sun bursting back into the sky over an indian village, golden rays, birds flying, glorious

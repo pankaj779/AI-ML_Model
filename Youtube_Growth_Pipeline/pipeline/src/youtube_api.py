@@ -13,7 +13,7 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
 ]
-EXPECTED_CHANNEL_ID = "UCDCgPkbIPyxTcHlxvmshlzg"
+EXPECTED_CHANNEL_ID = "UCDCgPkbIPyxTcHIxvmshIzg"
 SECRETS_DIR = pipeline_dir() / "secrets"
 CLIENT_SECRET = SECRETS_DIR / "client_secret.json"
 TOKEN_FILE = SECRETS_DIR / "token.json"

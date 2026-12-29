@@ -66,16 +66,17 @@ Windows home path target:
 ## Channel
 - Name: एक सवाल
 - Handle: @EkSawalTV
-- Channel ID: UCDCgPkbIPyxTcHlxvmshlzg
+- Channel ID: UCDCgPkbIPyxTcHIxvmshIzg
 - Contact email: eksawaltv@gmail.com
 - Created: 2026-12-28. Owner said channel profile setup is done.
+- Owner login: the Google account that created the channel. `eksawaltv@gmail.com` is the public contact email. On 2026-12-29 that Gmail had no YouTube channel attached.
 - Assets: `projects/channel/banner_2560x1440.jpg`, `projects/channel/profile.jpg`, `projects/channel/watermark_150.png`
 - Upload pack: `projects/suraj-24-ghante/upload.hi.yaml`
 - Thumbnail: `projects/suraj-24-ghante/thumbnail_hi.jpg`
 
 ## Next plan
 1. Re-render the Sun video so the Pollinations corner logo is covered.
-2. Owner finishes Google login for upload: Desktop client JSON in `pipeline/secrets/client_secret.json`, then `python upload_youtube.py --auth`.
+2. Finish Google login with the Google account that owns @EkSawalTV. `eksawaltv@gmail.com` currently has no channel. Then run `python upload_youtube.py --auth`.
 3. Upload only after the owner says go. Default privacy is private. Never upload before that.
 4. First upload: Hindi Sun video, with the prepared title, description, hashtags, and cover.
 5. Then make and upload the 10 Shorts. Instagram stays later.
